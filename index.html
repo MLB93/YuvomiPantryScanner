@@ -202,7 +202,7 @@
 
       <div class="connection" aria-live="polite">
         <span class="connection-state"><span class="dot" id="connection-dot"></span><span id="connection-label">Yuvomi nicht verbunden</span></span>
-        <span id="location-count"></span>
+        <span id="pantry-meta"></span>
       </div>
 
       <form id="product-form" class="stack">
@@ -262,6 +262,14 @@
         </div>
 
         <div class="field">
+          <label for="category">Kategorie in Yuvomi</label>
+          <select id="category" name="category">
+            <option value="">Yuvomi-Standard (zuletzt verwendete Kategorie)</option>
+          </select>
+          <p class="hint">Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.</p>
+        </div>
+
+        <div class="field">
           <label for="notes">Notizen</label>
           <textarea id="notes" name="notes" maxlength="5000" placeholder="Marke, Barcode und weitere Produktinfos"></textarea>
           <p class="hint">Barcode und Produktangaben werden hier mitgespeichert, da Yuvomis Vorrats-API kein eigenes Barcode-Feld anbietet.</p>
@@ -311,6 +319,7 @@
       const form = $("product-form");
       const settings = $("settings");
       let locations = [];
+      let categories = [];
       let cameraStream = null;
       let scanFrame = null;
       let scannerActive = false;
@@ -415,6 +424,15 @@
         return [];
       }
 
+      function asCategories(payload) {
+        const value = unwrapData(payload);
+        if (Array.isArray(value)) return value;
+        if (value && typeof value === "object" && Array.isArray(value.categories)) {
+          return value.categories;
+        }
+        return [];
+      }
+
       function renderLocations(items) {
         locations = items.filter((item) => item && (item.id !== undefined || item.location_id !== undefined));
         const select = $("location");
@@ -429,6 +447,17 @@
           : "Keine Lagerorte gefunden";
       }
 
+      function renderCategories(items) {
+        categories = items.filter((item) => item && typeof item.name === "string" && item.name.trim());
+        const select = $("category");
+        select.replaceChildren(new Option("Yuvomi-Standard (zuletzt verwendete Kategorie)", ""));
+        for (const category of categories) {
+          select.add(new Option(category.name, category.name));
+        }
+        $("pantry-meta").textContent = locations.length + " Lagerorte · " + categories.length
+          + (categories.length === 1 ? " Kategorie geladen" : " Kategorien geladen");
+      }
+
       async function connect() {
         const button = $("connect-button");
         button.disabled = true;
@@ -436,10 +465,14 @@
         try {
           const config = currentConfig();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-          const payload = await requestYuvomi("/pantry/locations", { method: "GET" });
-          renderLocations(asLocations(payload));
+          const [locationsPayload, categoriesPayload] = await Promise.all([
+            requestYuvomi("/pantry/locations", { method: "GET" }),
+            requestYuvomi("/shopping/categories", { method: "GET" })
+          ]);
+          renderLocations(asLocations(locationsPayload));
+          renderCategories(asCategories(categoriesPayload));
           setConnection("Mit Yuvomi verbunden", "ok");
-          setStatus($("settings-status"), "Verbindung erfolgreich. API-Key wurde lokal in diesem Browser gespeichert.", "success");
+          setStatus($("settings-status"), "Verbindung erfolgreich. Lagerorte und Kategorien wurden geladen; der API-Key ist lokal in diesem Browser gespeichert.", "success");
         } catch (error) {
           setConnection("Yuvomi-Verbindung fehlgeschlagen", "error");
           setStatus($("settings-status"), error.message, "error");
@@ -607,6 +640,7 @@
             quantity,
             unit: $("unit").value,
             location_id: locationId ? Number(locationId) : null,
+            category: $("category").value || null,
             expires_on: expiresOn || null,
             notes: $("notes").value.trim() || null
           };
@@ -615,6 +649,7 @@
           $("quantity").value = "1";
           $("unit").value = "pcs";
           $("location").value = "";
+          $("category").value = "";
           $("off-attribution").hidden = true;
           setStatus($("product-status"), "Produkt wurde zum Yuvomi-Vorrat hinzugefügt.", "success");
         } catch (error) {
