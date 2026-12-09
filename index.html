@@ -239,6 +239,37 @@
     .scanner video { display: block; width: 100%; max-height: 320px; object-fit: cover; }
     .scanner p { margin: 0; padding: 9px 12px; color: white; font-size: .84rem; }
     .legal { margin: 18px 4px 0; color: var(--muted); font-size: .79rem; line-height: 1.5; }
+    .privacy-notice { margin: 10px 4px 0; color: var(--muted); font-size: .85rem; line-height: 1.55; }
+    .privacy-notice summary { cursor: pointer; color: var(--green-dark); font-weight: 650; }
+    .privacy-notice-content { padding-top: 10px; }
+    .privacy-notice-content p { margin: 0 0 10px; }
+    .privacy-preferences {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--green-dark);
+      font: inherit;
+      font-size: .85rem;
+      text-decoration: underline;
+    }
+    .privacy-consent {
+      position: fixed;
+      z-index: 10;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      width: min(100% - 24px, 720px);
+      margin: 0 auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: 0 8px 32px rgb(23 53 33 / 18%);
+    }
+    .privacy-consent h2 { margin-bottom: 8px; }
+    .privacy-consent p { margin: 0 0 12px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+    .privacy-consent .actions { justify-content: flex-end; }
+    .privacy-consent[hidden] { display: none; }
     .required { color: var(--orange); }
 
     @media (max-width: 560px) {
@@ -339,7 +370,7 @@
             <label for="location" data-i18n="location.label">Yuvomi storage location</label>
             <details class="help-tip">
               <summary aria-label="Storage location help" data-i18n-aria="location.help.aria">i</summary>
-              <div class="help-popover" data-i18n="location.help">The last successfully used location is saved in this browser and preselected for the next item.</div>
+              <div class="help-popover" data-i18n="location.help">If you allow local storage, the last successfully used location is saved and preselected. Otherwise it lasts only for this visit.</div>
             </details>
           </div>
           <select id="location" name="location_id">
@@ -352,7 +383,7 @@
             <label for="category" data-i18n="category.label">Yuvomi category</label>
             <details class="help-tip">
               <summary aria-label="Category help" data-i18n-aria="category.help.aria">i</summary>
-              <div class="help-popover" data-i18n="category.help">The last successfully used category is saved in this browser and preselected. If none is selected, Yuvomi uses its last-used category.</div>
+              <div class="help-popover" data-i18n="category.help">If you allow local storage, the last successfully used category is saved and preselected. Otherwise it lasts only for this visit. If none is selected, Yuvomi uses its last-used category.</div>
             </details>
           </div>
           <select id="category" name="category">
@@ -401,8 +432,31 @@
       </details>
     </section>
 
-    <p class="legal"><span data-i18n="legal.data.from">Product data from</span> <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> <span data-i18n="legal.data.license">is available under the</span> <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>; <span data-i18n="legal.data.individual">individual records are available under the</span> <a href="https://opendatacommons.org/licenses/dbcl/1.0/" target="_blank" rel="noopener noreferrer">DBCL 1.0</a>. <span data-i18n="legal.disclaimer">Data may be incomplete or incorrect. Open Food Facts usually does not know the best-before date of your specific package. Settings are stored only in this browser. On a shared device, other browser users may be able to access the saved API key.</span></p>
+    <p class="legal"><span data-i18n="legal.data.from">Product data from</span> <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> <span data-i18n="legal.data.license">is available under the</span> <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>; <span data-i18n="legal.data.individual">individual records are available under the</span> <a href="https://opendatacommons.org/licenses/dbcl/1.0/" target="_blank" rel="noopener noreferrer">DBCL 1.0</a>. <span data-i18n="legal.disclaimer">Data may be incomplete or incorrect. Open Food Facts usually does not know the best-before date of your specific package. On a shared device, other browser users may be able to access the API key if you allow it to be saved.</span></p>
+    <button class="privacy-preferences" id="privacy-preferences" type="button" data-i18n="privacy.preferences">Privacy and storage preferences</button>
+    <details class="privacy-notice" id="privacy-notice">
+      <summary data-i18n="privacy.notice.title">Privacy information</summary>
+      <div class="privacy-notice-content">
+        <p><strong data-i18n="privacy.storage.heading">Local browser storage:</strong> <span data-i18n="privacy.storage.text">With your consent, this app stores your Yuvomi URL and API key plus your last location and category in this browser. Product form entries are not saved here. Rejecting clears the app's saved settings; the choice itself is not saved, so this notice will appear again on your next visit. Without consent, values remain only in the current page until it is closed or reloaded. Exporting settings creates a file only when you request it.</span></p>
+        <p><strong data-i18n="privacy.legalbasis.heading">Purpose and legal basis:</strong> <span data-i18n="privacy.legalbasis.text">This app lets you retrieve product details and send pantry items to the Yuvomi instance you choose. Persistent browser storage is based on your consent. External API requests are sent only to provide app features you use, including automatic connection on startup if you previously allowed and saved settings.</span></p>
+        <p><strong data-i18n="privacy.cookies.heading">Cookies:</strong> <span data-i18n="privacy.cookies.text">This app does not set cookies or use analytics. Local storage is separate from cookies and is used only after you allow it.</span></p>
+        <p><strong data-i18n="privacy.off.heading">Open Food Facts:</strong> <span data-i18n="privacy.off.text">When you look up a barcode, it is sent directly to Open Food Facts, which also receives normal connection data such as your IP address. See its</span> <a href="https://world.openfoodfacts.org/privacy" target="_blank" rel="noopener noreferrer" data-i18n="privacy.off.link">privacy information</a>.</p>
+        <p><strong data-i18n="privacy.yuvomi.heading">Yuvomi:</strong> <span data-i18n="privacy.yuvomi.text">Requests go directly from your browser to the Yuvomi instance you configure. The API key is sent when connecting; adding an item sends its name, quantity, unit, location, category, best-before date, and notes, which may contain barcode and product details.</span></p>
+        <p><strong data-i18n="privacy.camera.heading">Camera:</strong> <span data-i18n="privacy.camera.text">The camera is accessed only when you start scanning. The video stream is processed in your browser and is not uploaded or saved by this app. When you enter or scan a barcode, the app sends it to Open Food Facts for lookup.</span></p>
+        <p><strong data-i18n="privacy.hosting.heading">Hosting:</strong> <span data-i18n="privacy.hosting.text">The static app is served by GitHub Pages. GitHub may process technical access data under its</span> <a href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement" target="_blank" rel="noopener noreferrer" data-i18n="privacy.hosting.link">privacy statement</a>.</p>
+      </div>
+    </details>
   </main>
+
+  <aside class="privacy-consent" id="privacy-consent" role="region" aria-labelledby="privacy-consent-title" hidden>
+    <h2 id="privacy-consent-title" data-i18n="privacy.banner.title">Local storage preferences</h2>
+    <p data-i18n="privacy.banner.text">Allow this app to remember your Yuvomi URL, API key, and last selection in this browser. No cookies or tracking are used. If you reject, saved app settings are removed and nothing is stored; the form works for this visit, and this choice will be asked again next time.</p>
+    <p><a id="privacy-consent-link" href="#privacy-notice" data-i18n="privacy.banner.details">Read the privacy information</a></p>
+    <div class="actions">
+      <button class="button secondary" id="reject-storage" type="button" data-i18n="privacy.banner.reject">Reject storage</button>
+      <button class="button" id="allow-storage" type="button" data-i18n="privacy.banner.accept">Allow local storage</button>
+    </div>
+  </aside>
 
   <script>
     (() => {
@@ -410,6 +464,7 @@
 
       const STORAGE_KEY = "yuvomi-pantry-scanner.settings.v1";
       const LAST_SELECTION_KEY = "yuvomi-pantry-scanner.last-selection.v1";
+      const STORAGE_CONSENT_KEY = "yuvomi-pantry-scanner.storage-consent.v1";
       const API_KEY_HEADER = "X-API-Key";
       const OFF_FIELDS = "product_name_en,product_name,product_name_de,brands,quantity,packaging,categories,ingredients_text";
       const language = resolveLanguage();
@@ -448,11 +503,11 @@
           "expiry.help": "Enter the date in this device's format, e.g. {sample}, or tap the calendar icon. Open Food Facts usually does not know the best-before date of your specific package.",
           "location.label": "Yuvomi storage location",
           "location.help.aria": "Storage location help",
-          "location.help": "The last successfully used location is saved in this browser and preselected for the next item.",
+          "location.help": "If you allow local storage, the last successfully used location is saved and preselected. Otherwise it lasts only for this visit.",
           "location.none": "No location",
           "category.label": "Yuvomi category",
           "category.help.aria": "Category help",
-          "category.help": "The last successfully used category is saved in this browser and preselected. If none is selected, Yuvomi uses its last-used category.",
+          "category.help": "If you allow local storage, the last successfully used category is saved and preselected. Otherwise it lasts only for this visit. If none is selected, Yuvomi uses its last-used category.",
           "category.default": "Yuvomi default (last-used category)",
           "notes.label": "Notes",
           "notes.help.aria": "Notes help",
@@ -477,7 +532,33 @@
           "legal.data.from": "Product data from",
           "legal.data.license": "is available under the",
           "legal.data.individual": "individual records are available under the",
-          "legal.disclaimer": "Data may be incomplete or incorrect. Open Food Facts usually does not know the best-before date of your specific package. Settings are stored only in this browser. On a shared device, other browser users may be able to access the saved API key.",
+          "legal.disclaimer": "Data may be incomplete or incorrect. Open Food Facts usually does not know the best-before date of your specific package. On a shared device, other browser users may be able to access the API key if you allow it to be saved.",
+          "privacy.banner.title": "Local storage preferences",
+          "privacy.banner.text": "Allow this app to remember your Yuvomi URL, API key, and last selection in this browser. The app sets no cookies or tracking. If you reject, saved app settings are removed and nothing is stored; the form works for this visit, and this choice will be asked again next time.",
+          "privacy.banner.details": "Read the privacy information",
+          "privacy.banner.accept": "Allow local storage",
+          "privacy.banner.reject": "Reject",
+          "privacy.notice.title": "Privacy information",
+          "privacy.preferences": "Privacy and storage preferences",
+          "privacy.storage.heading": "Local browser storage:",
+          "privacy.storage.text": "With your consent, this app stores your consent choice, Yuvomi URL and API key, and last location and category in this browser. Product form entries are not saved here. Rejecting clears the app's saved settings; the choice itself is not saved, so this notice will appear again on your next visit. Without consent, values remain only in the current page until it is closed or reloaded. Exporting settings creates a file only when you request it.",
+          "privacy.legalbasis.heading": "Purpose and legal basis:",
+          "privacy.legalbasis.text": "This app lets you retrieve product details and send pantry items to the Yuvomi instance you choose. Persistent browser storage is based on your consent. External API requests are sent only to provide app features you use, including automatic connection on startup if you previously allowed and saved settings.",
+          "privacy.cookies.heading": "Cookies:",
+          "privacy.cookies.text": "This app does not set cookies or use analytics. Local storage is separate from cookies and is used only after you allow it.",
+          "privacy.off.heading": "Open Food Facts:",
+          "privacy.off.text": "When you look up a barcode, it is sent directly to Open Food Facts, which also receives normal connection data such as your IP address. See its",
+          "privacy.off.link": "privacy information",
+          "privacy.yuvomi.heading": "Yuvomi:",
+          "privacy.yuvomi.text": "Requests go directly from your browser to the Yuvomi instance you configure. The API key is sent when connecting; adding an item sends its name, quantity, unit, location, category, best-before date, and notes, which may contain barcode and product details.",
+          "privacy.camera.heading": "Camera:",
+          "privacy.camera.text": "The camera is accessed only when you start scanning. The video stream is processed in your browser and is not uploaded or saved by this app. When you enter or scan a barcode, the app sends it to Open Food Facts for lookup.",
+          "privacy.hosting.heading": "Hosting:",
+          "privacy.hosting.text": "The static app is served by GitHub Pages. GitHub may process technical access data under its",
+          "privacy.hosting.link": "privacy statement",
+          "privacy.rejected": "Storage rejected. The app's saved settings were removed.",
+          "privacy.clear.failed": "The app could not remove all saved data. Please clear this site's data in your browser settings.",
+          "privacy.storage.failed": "Your choice could not be saved in this browser. Settings will remain only for this visit.",
           "error.settings.invalid": "Saved settings are invalid. Please re-enter them or import a JSON backup.",
           "error.selection.invalid": "The saved last selection is invalid and was ignored.",
           "error.url.invalid": "Please enter a valid Yuvomi URL, including https://.",
@@ -491,7 +572,8 @@
           "connection.failed": "Yuvomi connection failed",
           "connection.success": "Connected to Yuvomi",
           "settings.connecting": "Connecting to Yuvomi…",
-          "settings.connected": "Connected. Locations and categories were loaded; the API key is stored locally in this browser.",
+          "settings.connected": "Connected. Locations and categories were loaded, and settings were saved in this browser.",
+          "settings.connected.session": "Connected. Locations and categories were loaded. Settings were not saved and will be lost when this page closes or reloads.",
           "pantry.meta": "{locations} {locationWord} · {categories} {categoryWord} loaded",
           "pantry.location.one": "location",
           "pantry.location.many": "locations",
@@ -520,13 +602,14 @@
           "pantry.submitting": "Adding product to the Yuvomi pantry…",
           "pantry.name.required": "Please enter a product name.",
           "pantry.quantity.invalid": "Enter a valid quantity between 0 and 1,000,000.",
-          "pantry.added": "Product added to the Yuvomi pantry. The location and category remain selected.",
+          "pantry.added": "Product added to the Yuvomi pantry. The location and category remain saved for next time.",
+          "pantry.added.session": "Product added to the Yuvomi pantry. The location and category remain selected for this visit only.",
           "pantry.added.selection.warning": "Product added, but the last location and category could not be saved in this browser.",
           "pantry.add.failed": "Could not add the product.",
           "settings.export.success": "Settings exported. The file contains the API key in plain text.",
           "settings.import.invalid": "The JSON file does not contain a valid Yuvomi URL and API key.",
           "settings.import.keyMissing": "The JSON file does not contain an API key.",
-          "settings.import.success": "Settings imported and saved locally. Checking the connection…",
+          "settings.import.success": "Settings imported. Checking the connection…",
           "settings.import.failed": "Could not import the JSON file."
         },
         de: {
@@ -563,11 +646,11 @@
           "expiry.help": "Gib das Datum im Format dieses Geräts ein (z. B. {sample}) oder tippe auf das Kalendersymbol. Open Food Facts kennt das Datum deiner konkreten Packung normalerweise nicht.",
           "location.label": "Lagerort in Yuvomi",
           "location.help.aria": "Hinweis zum gespeicherten Lagerort",
-          "location.help": "Der zuletzt erfolgreich verwendete Lagerort wird in diesem Browser gespeichert und für den nächsten Artikel vorausgewählt.",
+          "location.help": "Wenn du die lokale Speicherung erlaubst, wird der zuletzt verwendete Lagerort für den nächsten Artikel gespeichert. Andernfalls gilt die Auswahl nur für diesen Besuch.",
           "location.none": "Kein Lagerort",
           "category.label": "Kategorie in Yuvomi",
           "category.help.aria": "Hinweis zur Kategorie",
-          "category.help": "Die zuletzt erfolgreich verwendete Kategorie wird in diesem Browser gespeichert und vorausgewählt. Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.",
+          "category.help": "Wenn du die lokale Speicherung erlaubst, wird die zuletzt verwendete Kategorie gespeichert. Andernfalls gilt sie nur für diesen Besuch. Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.",
           "category.default": "Yuvomi-Standard (zuletzt verwendete Kategorie)",
           "notes.label": "Notizen",
           "notes.help.aria": "Hinweis zu den Notizen",
@@ -592,7 +675,33 @@
           "legal.data.from": "Produktdaten von",
           "legal.data.license": "stehen unter der",
           "legal.data.individual": "einzelne Datensätze unter der",
-          "legal.disclaimer": "Die Angaben können unvollständig oder fehlerhaft sein. Open Food Facts kennt normalerweise nicht das Mindesthaltbarkeitsdatum deiner konkreten Packung. Einstellungen werden nur in diesem Browser gespeichert. Auf einem gemeinsam genutzten Gerät können andere Browsernutzer möglicherweise auf den gespeicherten API-Key zugreifen.",
+          "legal.disclaimer": "Die Angaben können unvollständig oder fehlerhaft sein. Open Food Facts kennt normalerweise nicht das Mindesthaltbarkeitsdatum deiner konkreten Packung. Auf einem gemeinsam genutzten Gerät können andere Browsernutzer möglicherweise auf den gespeicherten API-Key zugreifen, wenn du die Speicherung erlaubst.",
+          "privacy.banner.title": "Einstellungen zur lokalen Speicherung",
+          "privacy.banner.text": "Erlaube der App, Yuvomi-URL, API-Key und letzte Auswahl in diesem Browser zu speichern. Die App setzt keine Cookies und verwendet kein Tracking. Bei Ablehnung werden gespeicherte App-Einstellungen gelöscht und nichts gespeichert; das Formular funktioniert bis zum Neuladen. Beim nächsten Besuch erscheint diese Abfrage erneut.",
+          "privacy.banner.details": "Datenschutzhinweise lesen",
+          "privacy.banner.accept": "Lokale Speicherung erlauben",
+          "privacy.banner.reject": "Ablehnen",
+          "privacy.notice.title": "Datenschutzhinweise",
+          "privacy.preferences": "Datenschutz und Speichereinstellungen",
+          "privacy.storage.heading": "Lokale Browserspeicherung:",
+          "privacy.storage.text": "Mit deiner Zustimmung speichert die App deine Zustimmung, Yuvomi-URL und API-Key sowie den zuletzt verwendeten Lagerort und die Kategorie im lokalen Browserspeicher. Produkteingaben werden hier nicht gespeichert. Bei Ablehnung löscht die App ihre gespeicherten Einstellungen; die Ablehnung selbst wird nicht gespeichert, daher erscheint die Abfrage beim nächsten Besuch erneut. Ohne Zustimmung bleiben Eingaben nur bis zum Schließen oder Neuladen der Seite erhalten. Ein JSON-Export wird nur erstellt, wenn du ihn ausdrücklich anforderst.",
+          "privacy.legalbasis.heading": "Zweck und Rechtsgrundlage:",
+          "privacy.legalbasis.text": "Die App ermöglicht den Abruf von Produktinformationen und das Senden von Vorratsartikeln an die von dir gewählte Yuvomi-Instanz. Eine dauerhafte Speicherung im Browser erfolgt nur mit deiner Einwilligung. Externe API-Anfragen werden nur zur Nutzung von App-Funktionen übermittelt, einschließlich einer automatischen Verbindung beim Start, wenn du zuvor Speicherung erlaubt und Einstellungen gespeichert hast.",
+          "privacy.cookies.heading": "Cookies:",
+          "privacy.cookies.text": "Diese App setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste. Der lokale Browserspeicher ist getrennt von Cookies und wird nur nach deiner Zustimmung verwendet.",
+          "privacy.off.heading": "Open Food Facts:",
+          "privacy.off.text": "Bei einer Produktsuche wird der Barcode direkt an Open Food Facts übermittelt. Der Dienst erhält dabei auch übliche Verbindungsdaten wie deine IP-Adresse. Weitere Informationen:",
+          "privacy.off.link": "Datenschutzhinweise",
+          "privacy.yuvomi.heading": "Yuvomi:",
+          "privacy.yuvomi.text": "Anfragen gehen direkt von deinem Browser an die von dir konfigurierte Yuvomi-Instanz. Beim Verbinden wird der API-Key übermittelt; beim Hinzufügen eines Artikels werden Name, Menge, Einheit, Lagerort, Kategorie, MHD und Notizen übertragen, die Barcode- und Produktangaben enthalten können.",
+          "privacy.camera.heading": "Kamera:",
+          "privacy.camera.text": "Die Kamera wird nur nach dem Start des Scans verwendet. Der Videostream wird im Browser verarbeitet und von dieser App weder übertragen noch gespeichert. Wenn du einen Barcode eingibst oder scannst, sendet ihn die App zur Produktsuche an Open Food Facts.",
+          "privacy.hosting.heading": "Hosting:",
+          "privacy.hosting.text": "Die statische App wird über GitHub Pages bereitgestellt. GitHub kann technische Zugriffsdaten gemäß seiner",
+          "privacy.hosting.link": "Datenschutzerklärung",
+          "privacy.rejected": "Speicherung abgelehnt. Die gespeicherten App-Einstellungen wurden gelöscht.",
+          "privacy.clear.failed": "Die App konnte nicht alle gespeicherten Daten löschen. Bitte entferne die Websitedaten in den Browsereinstellungen.",
+          "privacy.storage.failed": "Deine Auswahl konnte nicht im Browser gespeichert werden. Einstellungen bleiben nur für diesen Besuch erhalten.",
           "error.settings.invalid": "Gespeicherte Einstellungen sind ungültig. Bitte neu eintragen oder eine JSON-Sicherung importieren.",
           "error.selection.invalid": "Die gespeicherte letzte Auswahl ist ungültig und wurde ignoriert.",
           "error.url.invalid": "Bitte eine gültige Yuvomi-URL inklusive https:// eingeben.",
@@ -606,7 +715,8 @@
           "connection.failed": "Yuvomi-Verbindung fehlgeschlagen",
           "connection.success": "Mit Yuvomi verbunden",
           "settings.connecting": "Verbinde mit Yuvomi …",
-          "settings.connected": "Verbindung erfolgreich. Lagerorte und Kategorien wurden geladen; der API-Key ist lokal in diesem Browser gespeichert.",
+          "settings.connected": "Verbindung erfolgreich. Lagerorte und Kategorien wurden geladen und die Einstellungen in diesem Browser gespeichert.",
+          "settings.connected.session": "Verbindung erfolgreich. Lagerorte und Kategorien wurden geladen. Die Einstellungen wurden nicht gespeichert und gehen beim Schließen oder Neuladen dieser Seite verloren.",
           "pantry.meta": "{locations} {locationWord} · {categories} {categoryWord} geladen",
           "pantry.location.one": "Lagerort",
           "pantry.location.many": "Lagerorte",
@@ -635,13 +745,14 @@
           "pantry.submitting": "Füge Produkt zum Yuvomi-Vorrat hinzu …",
           "pantry.name.required": "Bitte einen Produktnamen eingeben.",
           "pantry.quantity.invalid": "Bitte eine gültige Menge zwischen 0 und 1.000.000 eingeben.",
-          "pantry.added": "Produkt wurde zum Yuvomi-Vorrat hinzugefügt. Lagerort und Kategorie bleiben vorausgewählt.",
+          "pantry.added": "Produkt wurde zum Yuvomi-Vorrat hinzugefügt. Lagerort und Kategorie bleiben für das nächste Mal gespeichert.",
+          "pantry.added.session": "Produkt wurde zum Yuvomi-Vorrat hinzugefügt. Lagerort und Kategorie bleiben nur für diesen Besuch ausgewählt.",
           "pantry.added.selection.warning": "Produkt wurde hinzugefügt, aber die letzte Lagerort- und Kategorieauswahl konnte nicht im Browser gespeichert werden.",
           "pantry.add.failed": "Produkt konnte nicht hinzugefügt werden.",
           "settings.export.success": "Einstellungen exportiert. Die Datei enthält den API-Key im Klartext.",
           "settings.import.invalid": "Die JSON-Datei enthält keine gültige Yuvomi-URL und keinen API-Key.",
           "settings.import.keyMissing": "Die JSON-Datei enthält keinen API-Key.",
-          "settings.import.success": "Einstellungen importiert und lokal gespeichert. Verbindung wird geprüft …",
+          "settings.import.success": "Einstellungen importiert. Verbindung wird geprüft …",
           "settings.import.failed": "JSON-Datei konnte nicht importiert werden."
         }
       };
@@ -662,6 +773,8 @@
       let locations = [];
       let categories = [];
       let lastSelection = { locationId: "", category: "" };
+      let storageConsent = false;
+      let storageWritable = true;
       let cameraStream = null;
       let scanFrame = null;
       let scannerActive = false;
@@ -707,7 +820,40 @@
         $("connection-dot").className = "dot" + (state ? " " + state : "");
       }
 
+      function hasStorageConsent() {
+        try {
+          return localStorage.getItem(STORAGE_CONSENT_KEY) === "accepted";
+        } catch (error) {
+          storageWritable = false;
+          return false;
+        }
+      }
+
+      function storeLocalValue(key, value) {
+        if (!storageConsent || !storageWritable) return false;
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (error) {
+          storageWritable = false;
+          return false;
+        }
+      }
+
+      function clearAppStorage() {
+        let cleared = true;
+        [STORAGE_KEY, LAST_SELECTION_KEY, STORAGE_CONSENT_KEY].forEach((key) => {
+          try {
+            localStorage.removeItem(key);
+          } catch (error) {
+            cleared = false;
+          }
+        });
+        return cleared;
+      }
+
       function readSettings() {
+        if (!storageConsent) return { baseUrl: "", apiKey: "" };
         try {
           const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
           return {
@@ -721,6 +867,7 @@
       }
 
       function readLastSelection() {
+        if (!storageConsent) return { locationId: "", category: "" };
         try {
           const value = JSON.parse(localStorage.getItem(LAST_SELECTION_KEY) || "{}");
           return {
@@ -955,7 +1102,7 @@
         setStatus($("settings-status"), t("settings.connecting"));
         try {
           const config = currentConfig();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+          const settingsSaved = storeLocalValue(STORAGE_KEY, JSON.stringify(config));
           const [locationsPayload, categoriesPayload] = await Promise.all([
             requestYuvomi("/pantry/locations", { method: "GET" }),
             requestYuvomi("/shopping/categories", { method: "GET" })
@@ -963,7 +1110,11 @@
           renderLocations(asLocations(locationsPayload));
           renderCategories(asCategories(categoriesPayload));
           setConnection(t("connection.success"), "ok");
-          setStatus($("settings-status"), t("settings.connected"), "success");
+          setStatus(
+            $("settings-status"),
+            settingsSaved ? t("settings.connected") : t("settings.connected.session"),
+            "success"
+          );
         } catch (error) {
           setConnection(t("connection.failed"), "error");
           setStatus($("settings-status"), error.message, "error");
@@ -1005,7 +1156,10 @@
         try {
           const url = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode)
             + ".json?fields=" + encodeURIComponent(OFF_FIELDS) + "&lc=en";
-          const response = await fetch(url, { headers: { Accept: "application/json" } });
+          const response = await fetch(url, {
+            headers: { Accept: "application/json" },
+            credentials: "omit"
+          });
           if (!response.ok) throw new Error(t("product.lookup.http", { status: response.status }));
           const result = await response.json();
           if (result.status !== 1 || !result.product) {
@@ -1144,12 +1298,7 @@
             locationId: locationId ? String(locationId) : "",
             category: $("category").value
           };
-          let selectionSaved = true;
-          try {
-            localStorage.setItem(LAST_SELECTION_KEY, JSON.stringify(lastSelection));
-          } catch (error) {
-            selectionSaved = false;
-          }
+          const selectionSaved = storeLocalValue(LAST_SELECTION_KEY, JSON.stringify(lastSelection));
           form.reset();
           $("quantity").value = "1";
           $("unit").value = "pcs";
@@ -1158,10 +1307,12 @@
           $("off-attribution").hidden = true;
           setStatus(
             $("product-status"),
-            selectionSaved
-              ? t("pantry.added")
-              : t("pantry.added.selection.warning"),
-            selectionSaved ? "success" : "error"
+            !storageConsent
+              ? t("pantry.added.session")
+              : selectionSaved
+                ? t("pantry.added")
+                : t("pantry.added.selection.warning"),
+            storageConsent && !selectionSaved ? "error" : "success"
           );
         } catch (error) {
           setStatus($("product-status"), error.message || t("pantry.add.failed"), "error");
@@ -1194,7 +1345,6 @@
           }
           const config = { baseUrl: normalizeBaseUrl(value.baseUrl), apiKey: value.apiKey.trim() };
           if (!config.apiKey) throw new Error(t("settings.import.keyMissing"));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
           $("api-url").value = config.baseUrl;
           $("api-key").value = config.apiKey;
           setStatus($("settings-status"), t("settings.import.success"), "success");
@@ -1206,21 +1356,73 @@
         }
       }
 
-      function initialize() {
-        applyTranslations();
-        initializeExpiryInput();
+      function initializeSavedSettings(preserveCurrentValues) {
+        const currentValues = preserveCurrentValues
+          ? { baseUrl: $("api-url").value, apiKey: $("api-key").value }
+          : null;
         lastSelection = readLastSelection();
         const config = readSettings();
-        $("api-url").value = config.baseUrl;
-        $("api-key").value = config.apiKey;
-        if (config.baseUrl && config.apiKey) {
-          settings.open = true;
+        const hasSavedConfig = Boolean(config.baseUrl || config.apiKey);
+        const activeConfig = hasSavedConfig || !currentValues ? config : currentValues;
+        $("api-url").value = activeConfig.baseUrl;
+        $("api-key").value = activeConfig.apiKey;
+        settings.open = true;
+        if (activeConfig.baseUrl && activeConfig.apiKey) {
           connect();
-        } else {
-          settings.open = true;
+          return hasSavedConfig;
+        }
+        return false;
+      }
+
+      function acceptLocalStorage() {
+        const alreadyConsented = storageConsent;
+        storageConsent = true;
+        const consentSaved = storeLocalValue(STORAGE_CONSENT_KEY, "accepted");
+        $("privacy-consent").hidden = true;
+        const hasSavedSettings = alreadyConsented ? false : initializeSavedSettings(true);
+        if (!consentSaved && !hasSavedSettings) {
+          setStatus($("settings-status"), t("privacy.storage.failed"), "error");
         }
       }
 
+      function rejectLocalStorage() {
+        storageConsent = false;
+        const cleared = clearAppStorage();
+        lastSelection = { locationId: "", category: "" };
+        $("api-url").value = "";
+        $("api-key").value = "";
+        renderLocations([]);
+        renderCategories([]);
+        setConnection(t("connection.disconnected"), "");
+        $("privacy-consent").hidden = true;
+        setStatus(
+          $("settings-status"),
+          cleared ? t("privacy.rejected") : t("privacy.clear.failed"),
+          cleared ? "success" : "error"
+        );
+      }
+
+      function initialize() {
+        applyTranslations();
+        initializeExpiryInput();
+        storageConsent = hasStorageConsent();
+        if (storageConsent) {
+          initializeSavedSettings(false);
+        } else {
+          lastSelection = { locationId: "", category: "" };
+          settings.open = true;
+          $("privacy-consent").hidden = false;
+        }
+      }
+
+      $("allow-storage").addEventListener("click", acceptLocalStorage);
+      $("reject-storage").addEventListener("click", rejectLocalStorage);
+      $("privacy-preferences").addEventListener("click", () => {
+        $("privacy-consent").hidden = false;
+      });
+      $("privacy-consent-link").addEventListener("click", () => {
+        $("privacy-notice").open = true;
+      });
       $("connect-button").addEventListener("click", connect);
       $("lookup-button").addEventListener("click", lookupProduct);
       $("scan-button").addEventListener("click", startScanner);
