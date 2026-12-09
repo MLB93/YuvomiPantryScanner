@@ -99,6 +99,8 @@
       font-size: .88rem;
       font-weight: 650;
     }
+    .field-label-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .field-label-row > label { margin: 0; }
 
     input, select, textarea {
       width: 100%;
@@ -173,6 +175,39 @@
 
     .divider { height: 1px; margin: 20px 0; background: var(--line); }
     .hint { margin: 7px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+    .help-tip { position: relative; display: inline-block; vertical-align: middle; }
+    .help-tip > summary {
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: white;
+      color: var(--green);
+      font-size: .7rem;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .help-tip > summary::-webkit-details-marker { display: none; }
+    .help-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 5;
+      width: min(320px, calc(100vw - 40px));
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 8px 26px rgb(23 53 33 / 14%);
+      color: var(--ink);
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+
     .warning {
       margin-top: 13px;
       padding: 11px 12px;
@@ -232,7 +267,13 @@
 
       <form id="product-form" class="stack">
         <div class="field">
-          <label for="barcode">Barcode</label>
+          <div class="field-label-row">
+            <label for="barcode">Barcode</label>
+            <details class="help-tip">
+              <summary aria-label="Hinweis zum Kamera-Scan">i</summary>
+              <div class="help-popover">Der Kamera-Scan benötigt HTTPS, Kamerazugriff und BarcodeDetector. Falls dein Browser das nicht unterstützt, kannst du den Barcode manuell eingeben.</div>
+            </details>
+          </div>
           <div class="barcode-row">
             <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" placeholder="z. B. 4008400401623">
             <button class="button secondary" id="scan-button" type="button">▣ Scannen</button>
@@ -244,7 +285,6 @@
           <div class="actions" style="margin-top: 9px">
             <button class="button secondary" id="lookup-button" type="button">Produkt suchen</button>
           </div>
-          <p class="hint">Der Kamera-Scan benötigt HTTPS, Kamerazugriff und BarcodeDetector. Falls dein Browser das nicht unterstützt, kannst du den Barcode manuell eingeben.</p>
           <p class="hint" id="off-attribution" hidden>Produktdatensatz: <a id="off-product-link" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL 1.0 / DBCL 1.0).</p>
         </div>
 
@@ -273,36 +313,56 @@
             </div>
           </div>
           <div class="field">
-            <label for="expires-on">Mindesthaltbar bis</label>
+            <div class="field-label-row">
+              <label for="expires-on">Mindesthaltbar bis</label>
+              <details class="help-tip">
+                <summary aria-label="Hinweis zum Mindesthaltbarkeitsdatum">i</summary>
+                <div class="help-popover" id="expiry-hint"></div>
+              </details>
+            </div>
             <div class="date-control">
               <input id="expires-on" name="expires_on" type="text" inputmode="decimal" autocomplete="off" placeholder="Datum" aria-label="Datum eintippen">
               <span class="date-icon" aria-hidden="true">▦</span>
               <input id="expires-picker" class="date-picker-overlay" type="date" aria-label="Kalender öffnen; Auswahl wird ins Datumsfeld übernommen">
             </div>
-            <p class="hint" id="expiry-hint"></p>
           </div>
         </div>
 
         <div class="field">
-          <label for="location">Lagerort in Yuvomi</label>
+          <div class="field-label-row">
+            <label for="location">Lagerort in Yuvomi</label>
+            <details class="help-tip">
+              <summary aria-label="Hinweis zum gespeicherten Lagerort">i</summary>
+              <div class="help-popover">Der zuletzt erfolgreich verwendete Lagerort bleibt im Browser gespeichert und für den nächsten Artikel vorausgewählt.</div>
+            </details>
+          </div>
           <select id="location" name="location_id">
             <option value="">Kein Lagerort</option>
           </select>
-          <p class="hint">Der zuletzt erfolgreich verwendete Lagerort bleibt vorausgewählt.</p>
         </div>
 
         <div class="field">
-          <label for="category">Kategorie in Yuvomi</label>
+          <div class="field-label-row">
+            <label for="category">Kategorie in Yuvomi</label>
+            <details class="help-tip">
+              <summary aria-label="Hinweis zur Kategorie">i</summary>
+              <div class="help-popover">Die zuletzt erfolgreich verwendete Kategorie bleibt im Browser gespeichert und vorausgewählt. Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.</div>
+            </details>
+          </div>
           <select id="category" name="category">
             <option value="">Yuvomi-Standard (zuletzt verwendete Kategorie)</option>
           </select>
-          <p class="hint">Die zuletzt erfolgreich verwendete Kategorie bleibt vorausgewählt. Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.</p>
         </div>
 
         <div class="field">
-          <label for="notes">Notizen</label>
+          <div class="field-label-row">
+            <label for="notes">Notizen</label>
+            <details class="help-tip">
+              <summary aria-label="Hinweis zu den Notizen">i</summary>
+              <div class="help-popover">Barcode und Produktangaben werden hier mitgespeichert, da Yuvomis Vorrats-API kein eigenes Barcode-Feld anbietet.</div>
+            </details>
+          </div>
           <textarea id="notes" name="notes" maxlength="5000" placeholder="Marke, Barcode und weitere Produktinfos"></textarea>
-          <p class="hint">Barcode und Produktangaben werden hier mitgespeichert, da Yuvomis Vorrats-API kein eigenes Barcode-Feld anbietet.</p>
         </div>
 
         <button class="button full-width" id="add-button" type="submit">Zum Yuvomi-Vorrat hinzufügen</button>
