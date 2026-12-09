@@ -585,15 +585,35 @@
       }
 
       function buildProductName(productName, brands) {
-        const name = productName.trim();
-        const brand = (brands || "").split(",")[0].trim();
-        if (!name || !brand || name.toLocaleLowerCase().includes(brand.toLocaleLowerCase())) {
-          return name.slice(0, 200);
+        const name = productName.trim().slice(0, 200);
+        const nameLower = name.toLocaleLowerCase();
+        const brandNames = Array.from(new Set((brands || "")
+          .split(",")
+          .map((brand) => brand.trim())
+          .filter((brand) => brand && !nameLower.includes(brand.toLocaleLowerCase()))));
+        if (!name || !brandNames.length) {
+          return name;
         }
 
-        const suffix = " (" + brand + ")";
-        if (suffix.length >= 200) return name.slice(0, 200);
-        return name.slice(0, 200 - suffix.length).trimEnd() + suffix;
+        const suffixFor = (values) => " (" + values.join(", ") + ")";
+        const fullSuffix = suffixFor(brandNames);
+        if (name.length + fullSuffix.length <= 200) return name + fullSuffix;
+
+        const includedBrands = [];
+        for (const brand of brandNames) {
+          const candidate = suffixFor(includedBrands.concat(brand));
+          if (name.length + candidate.length <= 200) includedBrands.push(brand);
+        }
+
+        const hasOmittedBrands = includedBrands.length < brandNames.length;
+        if (hasOmittedBrands) {
+          while (includedBrands.length && name.length + suffixFor(includedBrands).length + 3 > 200) {
+            includedBrands.pop();
+          }
+          const suffix = " (" + (includedBrands.length ? includedBrands.join(", ") + ", " : "") + "…)";
+          return name.length + suffix.length <= 200 ? name + suffix : name;
+        }
+        return name + suffixFor(includedBrands);
       }
 
       async function connect() {
