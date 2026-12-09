@@ -584,6 +584,18 @@
           + (categories.length === 1 ? " Kategorie geladen" : " Kategorien geladen");
       }
 
+      function buildProductName(productName, brands) {
+        const name = productName.trim();
+        const brand = (brands || "").split(",")[0].trim();
+        if (!name || !brand || name.toLocaleLowerCase().includes(brand.toLocaleLowerCase())) {
+          return name.slice(0, 200);
+        }
+
+        const suffix = " (" + brand + ")";
+        if (suffix.length >= 200) return name.slice(0, 200);
+        return name.slice(0, 200 - suffix.length).trimEnd() + suffix;
+      }
+
       async function connect() {
         const button = $("connect-button");
         button.disabled = true;
@@ -609,13 +621,17 @@
 
       function fillFromProduct(product, barcode) {
         const productName = product.product_name_de || product.product_name || "";
-        if (productName) $("name").value = productName;
+        if (productName) $("name").value = buildProductName(productName, product.brands);
         const productUrl = "https://world.openfoodfacts.org/product/" + encodeURIComponent(barcode);
         const noteParts = ["Barcode: " + barcode];
         noteParts.push("Open Food Facts: " + productUrl);
         if (product.brands) noteParts.push("Marke: " + product.brands);
         if (product.quantity) noteParts.push("Packungsgröße: " + product.quantity);
         if (product.packaging) noteParts.push("Verpackung: " + product.packaging);
+        if (product.categories) {
+          const categories = product.categories.split(",").map((category) => category.trim()).filter(Boolean);
+          if (categories.length) noteParts.push("Kategorien (Open Food Facts): " + categories.join(", "));
+        }
         if (product.ingredients_text) noteParts.push("Zutaten: " + product.ingredients_text);
         $("notes").value = noteParts.join("\n").slice(0, 5000);
         $("off-product-link").href = productUrl;
