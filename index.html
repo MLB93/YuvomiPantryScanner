@@ -442,9 +442,7 @@
           const name = location.name || location.title || ("Lagerort " + id);
           select.add(new Option(name, String(id)));
         }
-        $("location-count").textContent = locations.length
-          ? locations.length + (locations.length === 1 ? " Lagerort" : " Lagerorte") + " geladen"
-          : "Keine Lagerorte gefunden";
+        updatePantryMeta();
       }
 
       function renderCategories(items) {
@@ -454,6 +452,10 @@
         for (const category of categories) {
           select.add(new Option(category.name, category.name));
         }
+        updatePantryMeta();
+      }
+
+      function updatePantryMeta() {
         $("pantry-meta").textContent = locations.length + " Lagerorte · " + categories.length
           + (categories.length === 1 ? " Kategorie geladen" : " Kategorien geladen");
       }
