@@ -121,6 +121,31 @@
     .stack { display: grid; gap: 15px; }
     .barcode-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .quantity-row { display: grid; grid-template-columns: 1fr 132px; gap: 8px; }
+    .date-control { position: relative; }
+    .date-control input[type="text"] { padding-right: 56px; }
+    .date-picker-overlay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 48px;
+      height: 46px;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .date-icon {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 46px;
+      border-left: 1px solid var(--line);
+      color: var(--green);
+      font-size: 1.25rem;
+      pointer-events: none;
+    }
     .actions { display: flex; flex-wrap: wrap; gap: 9px; }
 
     .button {
@@ -249,8 +274,12 @@
           </div>
           <div class="field">
             <label for="expires-on">Mindesthaltbar bis</label>
-            <input id="expires-on" name="expires_on" type="date">
-            <p class="hint">Open Food Facts kennt das Datum der einzelnen Packung normalerweise nicht. Bitte vom Etikett übernehmen.</p>
+            <div class="date-control">
+              <input id="expires-on" name="expires_on" type="text" inputmode="decimal" autocomplete="off" placeholder="Datum" aria-label="Datum eintippen">
+              <span class="date-icon" aria-hidden="true">▦</span>
+              <input id="expires-picker" class="date-picker-overlay" type="date" aria-label="Kalender öffnen; Auswahl wird ins Datumsfeld übernommen">
+            </div>
+            <p class="hint" id="expiry-hint"></p>
           </div>
         </div>
 
@@ -315,6 +344,17 @@
       const STORAGE_KEY = "yuvomi-pantry-scanner.settings.v1";
       const API_KEY_HEADER = "X-API-Key";
       const OFF_FIELDS = "product_name,product_name_de,brands,quantity,packaging,categories,ingredients_text";
+      const expiryFormatter = new Intl.DateTimeFormat(undefined, {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        calendar: "gregory",
+        numberingSystem: "latn",
+        timeZone: "UTC"
+      });
+      const expiryDateTokens = expiryFormatter.formatToParts(new Date(Date.UTC(2006, 10, 22)))
+        .filter((part) => part.type === "year" || part.type === "month" || part.type === "day")
+        .map((part) => part.type);
       const $ = (id) => document.getElementById(id);
       const form = $("product-form");
       const settings = $("settings");
@@ -453,6 +493,66 @@
           select.add(new Option(category.name, category.name));
         }
         updatePantryMeta();
+      }
+
+      function parseExpiryDate(value) {
+        const input = value.trim();
+        if (!input) return null;
+
+        let year;
+        let month;
+        let day;
+        const isoMatch = input.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
+        const deviceMatch = input.match(/^\s*(\d{1,4})\D+(\d{1,2})\D+(\d{1,4})\s*$/);
+        if (isoMatch) {
+          year = Number(isoMatch[1]);
+          month = Number(isoMatch[2]);
+          day = Number(isoMatch[3]);
+        } else if (deviceMatch) {
+          const parts = {};
+          expiryDateTokens.forEach((token, index) => {
+            parts[token] = Number(deviceMatch[index + 1]);
+          });
+          year = parts.year;
+          month = parts.month;
+          day = parts.day;
+        } else {
+          throw new Error("Bitte das Datum im Format dieses Geräts eingeben oder im Kalender auswählen.");
+        }
+
+        const date = new Date(0);
+        date.setUTCHours(0, 0, 0, 0);
+        date.setUTCFullYear(year, month - 1, day);
+        if (year < 1 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+          throw new Error("Bitte ein gültiges Kalenderdatum eingeben.");
+        }
+        return String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+      }
+
+      function syncExpiryPickerFromText() {
+        try {
+          $("expires-picker").value = parseExpiryDate($("expires-on").value) || "";
+        } catch (error) {
+          $("expires-picker").value = "";
+        }
+      }
+
+      function syncExpiryTextFromPicker() {
+        const value = $("expires-picker").value;
+        if (!value) return;
+        const [year, month, day] = value.split("-").map(Number);
+        const date = new Date(0);
+        date.setUTCHours(0, 0, 0, 0);
+        date.setUTCFullYear(year, month - 1, day);
+        $("expires-on").value = expiryFormatter.format(date);
+      }
+
+      function initializeExpiryInput() {
+        const exampleDate = new Date(Date.UTC(2026, 11, 31));
+        const sample = expiryFormatter.format(exampleDate);
+        $("expires-on").placeholder = sample;
+        $("expiry-hint").textContent = "Datumsformat dieses Geräts, z. B. " + sample
+          + " eintippen oder das Kalendersymbol antippen. Open Food Facts kennt das Datum deiner konkreten Packung normalerweise nicht.";
       }
 
       function updatePantryMeta() {
@@ -636,7 +736,7 @@
             throw new Error("Bitte eine gültige Menge zwischen 0 und 1.000.000 eingeben.");
           }
           const locationId = $("location").value;
-          const expiresOn = $("expires-on").value;
+          const expiresOn = parseExpiryDate($("expires-on").value);
           const body = {
             name,
             quantity,
@@ -698,6 +798,7 @@
       }
 
       function initialize() {
+        initializeExpiryInput();
         const config = readSettings();
         $("api-url").value = config.baseUrl;
         $("api-key").value = config.apiKey;
@@ -713,6 +814,8 @@
       $("lookup-button").addEventListener("click", lookupProduct);
       $("scan-button").addEventListener("click", startScanner);
       $("stop-scan").addEventListener("click", stopScanner);
+      $("expires-on").addEventListener("input", syncExpiryPickerFromText);
+      $("expires-picker").addEventListener("change", syncExpiryTextFromPicker);
       $("barcode").addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
           event.preventDefault();
