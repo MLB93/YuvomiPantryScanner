@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f2">
-  <title>Vorrat scannen</title>
+  <title data-i18n="page.title">Pantry Scanner</title>
   <style>
     :root {
       color-scheme: light;
@@ -249,153 +249,153 @@
     <header class="brand">
       <div class="brand-mark" aria-hidden="true">🥫</div>
       <div>
-        <h1>Vorrat scannen</h1>
-        <p>Produkt erkennen, Haltbarkeit ergänzen, in Yuvomi speichern.</p>
+        <h1 data-i18n="brand.title">Pantry Scanner</h1>
+        <p data-i18n="brand.subtitle">Scan a product, add its expiry date, and save it to Yuvomi.</p>
       </div>
     </header>
 
     <section class="card" aria-labelledby="product-heading">
       <div class="section-heading">
-        <h2 id="product-heading">Produkt hinzufügen</h2>
-        <p>Scanne den Barcode oder gib ihn ein. Produktdaten kommen von Open Food Facts.</p>
+        <h2 id="product-heading" data-i18n="product.heading">Add a product</h2>
+        <p data-i18n="product.intro">Scan or enter a barcode. Product details come from Open Food Facts.</p>
       </div>
 
       <div class="connection" aria-live="polite">
-        <span class="connection-state"><span class="dot" id="connection-dot"></span><span id="connection-label">Yuvomi nicht verbunden</span></span>
+        <span class="connection-state"><span class="dot" id="connection-dot"></span><span id="connection-label" data-i18n="connection.disconnected">Not connected to Yuvomi</span></span>
         <span id="pantry-meta"></span>
       </div>
 
       <form id="product-form" class="stack">
         <div class="field">
           <div class="field-label-row">
-            <label for="barcode">Barcode</label>
+            <label for="barcode" data-i18n="barcode.label">Barcode</label>
             <details class="help-tip">
-              <summary aria-label="Hinweis zum Kamera-Scan">i</summary>
-              <div class="help-popover">Der Kamera-Scan benötigt HTTPS, Kamerazugriff und BarcodeDetector. Falls dein Browser das nicht unterstützt, kannst du den Barcode manuell eingeben.</div>
+              <summary aria-label="Camera scanning help" data-i18n-aria="barcode.help.aria">i</summary>
+              <div class="help-popover" data-i18n="barcode.help">Camera scanning requires HTTPS, camera access, and BarcodeDetector support. If your browser does not support it, enter the barcode manually.</div>
             </details>
           </div>
           <div class="barcode-row">
-            <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" placeholder="z. B. 4008400401623">
-            <button class="button secondary" id="scan-button" type="button">▣ Scannen</button>
+            <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" placeholder="e.g. 4008400401623" data-i18n-placeholder="barcode.placeholder">
+            <button class="button secondary" id="scan-button" type="button" data-i18n="barcode.scan">▣ Scan</button>
           </div>
           <div class="scanner" id="scanner" aria-live="polite">
             <video id="camera-video" muted playsinline></video>
-            <p>Barcode in den Rahmen halten. <button class="button secondary" id="stop-scan" type="button">Abbrechen</button></p>
+            <p><span data-i18n="barcode.scanner.instruction">Hold the barcode in the frame.</span> <button class="button secondary" id="stop-scan" type="button" data-i18n="common.cancel">Cancel</button></p>
           </div>
           <div class="actions" style="margin-top: 9px">
-            <button class="button secondary" id="lookup-button" type="button">Produkt suchen</button>
+            <button class="button secondary" id="lookup-button" type="button" data-i18n="barcode.lookup">Look up product</button>
           </div>
-          <p class="hint" id="off-attribution" hidden>Produktdatensatz: <a id="off-product-link" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL 1.0 / DBCL 1.0).</p>
+          <p class="hint" id="off-attribution" hidden><span data-i18n="off.attribution.prefix">Product record:</span> <a id="off-product-link" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL 1.0 / DBCL 1.0).</p>
         </div>
 
         <div class="field">
-          <label for="name">Produktname <span class="required">*</span></label>
-          <input id="name" name="name" maxlength="200" required autocomplete="off" placeholder="z. B. Ketchup">
+          <label for="name"><span data-i18n="product.name.label">Product name</span> <span class="required">*</span></label>
+          <input id="name" name="name" maxlength="200" required autocomplete="off" placeholder="e.g. ketchup" data-i18n-placeholder="product.name.placeholder">
         </div>
 
         <div class="grid">
           <div class="field">
-            <label for="quantity">Menge im Vorrat</label>
+            <label for="quantity" data-i18n="quantity.label">Quantity in pantry</label>
             <div class="quantity-row">
               <input id="quantity" name="quantity" type="number" min="0" max="1000000" step="0.01" value="1">
-              <select id="unit" name="unit" aria-label="Mengeneinheit">
-                <option value="pcs">Stück</option>
+              <select id="unit" name="unit" aria-label="Unit" data-i18n-aria="quantity.unit.aria">
+                <option value="pcs" data-i18n="unit.pcs">pieces</option>
                 <option value="g">g</option>
                 <option value="kg">kg</option>
-                <option value="ml">ml</option>
-                <option value="l">l</option>
-                <option value="pkg">Packung</option>
-                <option value="can">Dose</option>
-                <option value="bottle">Flasche</option>
-                <option value="jar">Glas</option>
-                <option value="bag">Beutel</option>
+                <option value="ml">mL</option>
+                <option value="l">L</option>
+                <option value="pkg" data-i18n="unit.pkg">pack</option>
+                <option value="can" data-i18n="unit.can">can</option>
+                <option value="bottle" data-i18n="unit.bottle">bottle</option>
+                <option value="jar" data-i18n="unit.jar">jar</option>
+                <option value="bag" data-i18n="unit.bag">bag</option>
               </select>
             </div>
           </div>
           <div class="field">
             <div class="field-label-row">
-              <label for="expires-on">Mindesthaltbar bis</label>
+              <label for="expires-on" data-i18n="expiry.label">Best before</label>
               <details class="help-tip">
-                <summary aria-label="Hinweis zum Mindesthaltbarkeitsdatum">i</summary>
+                <summary aria-label="Best-before date help" data-i18n-aria="expiry.help.aria">i</summary>
                 <div class="help-popover" id="expiry-hint"></div>
               </details>
             </div>
             <div class="date-control">
-              <input id="expires-on" name="expires_on" type="text" inputmode="decimal" autocomplete="off" placeholder="Datum" aria-label="Datum eintippen">
+              <input id="expires-on" name="expires_on" type="text" inputmode="decimal" autocomplete="off" placeholder="Date" aria-label="Enter date" data-i18n-placeholder="expiry.input.placeholder" data-i18n-aria="expiry.input.aria">
               <span class="date-icon" aria-hidden="true">▦</span>
-              <input id="expires-picker" class="date-picker-overlay" type="date" aria-label="Kalender öffnen; Auswahl wird ins Datumsfeld übernommen">
+              <input id="expires-picker" class="date-picker-overlay" type="date" aria-label="Open calendar; selection is copied to the date field" data-i18n-aria="expiry.picker.aria">
             </div>
           </div>
         </div>
 
         <div class="field">
           <div class="field-label-row">
-            <label for="location">Lagerort in Yuvomi</label>
+            <label for="location" data-i18n="location.label">Yuvomi storage location</label>
             <details class="help-tip">
-              <summary aria-label="Hinweis zum gespeicherten Lagerort">i</summary>
-              <div class="help-popover">Der zuletzt erfolgreich verwendete Lagerort bleibt im Browser gespeichert und für den nächsten Artikel vorausgewählt.</div>
+              <summary aria-label="Storage location help" data-i18n-aria="location.help.aria">i</summary>
+              <div class="help-popover" data-i18n="location.help">The last successfully used location is saved in this browser and preselected for the next item.</div>
             </details>
           </div>
           <select id="location" name="location_id">
-            <option value="">Kein Lagerort</option>
+            <option value="" data-i18n="location.none">No location</option>
           </select>
         </div>
 
         <div class="field">
           <div class="field-label-row">
-            <label for="category">Kategorie in Yuvomi</label>
+            <label for="category" data-i18n="category.label">Yuvomi category</label>
             <details class="help-tip">
-              <summary aria-label="Hinweis zur Kategorie">i</summary>
-              <div class="help-popover">Die zuletzt erfolgreich verwendete Kategorie bleibt im Browser gespeichert und vorausgewählt. Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.</div>
+              <summary aria-label="Category help" data-i18n-aria="category.help.aria">i</summary>
+              <div class="help-popover" data-i18n="category.help">The last successfully used category is saved in this browser and preselected. If none is selected, Yuvomi uses its last-used category.</div>
             </details>
           </div>
           <select id="category" name="category">
-            <option value="">Yuvomi-Standard (zuletzt verwendete Kategorie)</option>
+            <option value="" data-i18n="category.default">Yuvomi default (last-used category)</option>
           </select>
         </div>
 
         <div class="field">
           <div class="field-label-row">
-            <label for="notes">Notizen</label>
+            <label for="notes" data-i18n="notes.label">Notes</label>
             <details class="help-tip">
-              <summary aria-label="Hinweis zu den Notizen">i</summary>
-              <div class="help-popover">Barcode und Produktangaben werden hier mitgespeichert, da Yuvomis Vorrats-API kein eigenes Barcode-Feld anbietet.</div>
+              <summary aria-label="Notes help" data-i18n-aria="notes.help.aria">i</summary>
+              <div class="help-popover" data-i18n="notes.help">The barcode and product details are saved here because Yuvomi's pantry API has no dedicated barcode field.</div>
             </details>
           </div>
-          <textarea id="notes" name="notes" maxlength="5000" placeholder="Marke, Barcode und weitere Produktinfos"></textarea>
+          <textarea id="notes" name="notes" maxlength="5000" placeholder="Brand, barcode, and other product details" data-i18n-placeholder="notes.placeholder"></textarea>
         </div>
 
-        <button class="button full-width" id="add-button" type="submit">Zum Yuvomi-Vorrat hinzufügen</button>
+        <button class="button full-width" id="add-button" type="submit" data-i18n="pantry.add">Add to Yuvomi pantry</button>
       </form>
 
       <p class="status" id="product-status" role="status" aria-live="polite"></p>
 
       <details class="settings" id="settings">
-        <summary>Yuvomi-Verbindung und Einstellungen</summary>
+        <summary data-i18n="settings.summary">Yuvomi connection and settings</summary>
         <div class="settings-content stack">
-          <p class="subtle">Die API-Anfrage geht direkt vom Browser an deine Yuvomi-Instanz. Es gibt keinen Zwischenserver.</p>
+          <p class="subtle" data-i18n="settings.intro">API requests go directly from this browser to your Yuvomi instance. There is no intermediary server.</p>
           <div class="field">
-            <label for="api-url">Yuvomi-URL</label>
+            <label for="api-url" data-i18n="settings.url">Yuvomi URL</label>
             <input id="api-url" type="url" autocomplete="url" placeholder="https://yuvomi.example.com">
           </div>
           <div class="field">
-            <label for="api-key">Yuvomi-API-Key</label>
+            <label for="api-key" data-i18n="settings.apiKey">Yuvomi API key</label>
             <input id="api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="API-Key">
           </div>
           <div class="actions">
-            <button class="button" id="connect-button" type="button">Verbinden und Lagerorte laden</button>
+            <button class="button" id="connect-button" type="button" data-i18n="settings.connect">Connect and load locations</button>
           </div>
           <div class="backup-row">
-            <button class="button secondary" id="export-button" type="button">Einstellungen exportieren</button>
-            <label class="button secondary file-label">JSON importieren<input id="import-file" type="file" accept="application/json,.json"></label>
+            <button class="button secondary" id="export-button" type="button" data-i18n="settings.export">Export settings</button>
+            <label class="button secondary file-label"><span data-i18n="settings.import">Import JSON</span><input id="import-file" type="file" accept="application/json,.json"></label>
           </div>
-          <p class="hint">Der Export enthält den API-Key im Klartext. Bewahre die JSON-Datei sicher auf und teile sie nicht.</p>
+          <p class="hint" data-i18n="settings.export.warning">The export contains the API key in plain text. Store the JSON file securely and do not share it.</p>
           <p class="status" id="settings-status" role="status" aria-live="polite"></p>
         </div>
       </details>
     </section>
 
-    <p class="legal">Produktdaten von <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> stehen unter der <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>; einzelne Datensätze unter der <a href="https://opendatacommons.org/licenses/dbcl/1.0/" target="_blank" rel="noopener noreferrer">DBCL 1.0</a>. Die Angaben können unvollständig oder fehlerhaft sein. Open Food Facts kennt normalerweise nicht das Mindesthaltbarkeitsdatum deiner konkreten Packung. Einstellungen werden nur in diesem Browser gespeichert. Auf einem gemeinsam genutzten Gerät kann der gespeicherte API-Key von anderen Browsernutzern eingesehen werden.</p>
+    <p class="legal"><span data-i18n="legal.data.from">Product data from</span> <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> <span data-i18n="legal.data.license">is available under the</span> <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>; <span data-i18n="legal.data.individual">individual records are available under the</span> <a href="https://opendatacommons.org/licenses/dbcl/1.0/" target="_blank" rel="noopener noreferrer">DBCL 1.0</a>. <span data-i18n="legal.disclaimer">Data may be incomplete or incorrect. Open Food Facts usually does not know the best-before date of your specific package. Settings are stored only in this browser. On a shared device, other browser users may be able to access the saved API key.</span></p>
   </main>
 
   <script>
@@ -405,7 +405,240 @@
       const STORAGE_KEY = "yuvomi-pantry-scanner.settings.v1";
       const LAST_SELECTION_KEY = "yuvomi-pantry-scanner.last-selection.v1";
       const API_KEY_HEADER = "X-API-Key";
-      const OFF_FIELDS = "product_name,product_name_de,brands,quantity,packaging,categories,ingredients_text";
+      const OFF_FIELDS = "product_name_en,product_name,product_name_de,brands,quantity,packaging,categories,ingredients_text";
+      const language = resolveLanguage();
+      const messages = {
+        en: {
+          "page.title": "Pantry Scanner",
+          "brand.title": "Pantry Scanner",
+          "brand.subtitle": "Scan a product, add its expiry date, and save it to Yuvomi.",
+          "product.heading": "Add a product",
+          "product.intro": "Scan or enter a barcode. Product details come from Open Food Facts.",
+          "connection.disconnected": "Not connected to Yuvomi",
+          "barcode.label": "Barcode",
+          "barcode.help.aria": "Camera scanning help",
+          "barcode.help": "Camera scanning requires HTTPS, camera access, and BarcodeDetector support. If your browser does not support it, enter the barcode manually.",
+          "barcode.placeholder": "e.g. 4008400401623",
+          "barcode.scan": "▣ Scan",
+          "barcode.scanner.instruction": "Hold the barcode in the frame.",
+          "common.cancel": "Cancel",
+          "barcode.lookup": "Look up product",
+          "off.attribution.prefix": "Product record:",
+          "product.name.label": "Product name",
+          "product.name.placeholder": "e.g. ketchup",
+          "quantity.label": "Quantity in pantry",
+          "quantity.unit.aria": "Unit",
+          "unit.pcs": "pieces",
+          "unit.pkg": "pack",
+          "unit.can": "can",
+          "unit.bottle": "bottle",
+          "unit.jar": "jar",
+          "unit.bag": "bag",
+          "expiry.label": "Best before",
+          "expiry.help.aria": "Best-before date help",
+          "expiry.input.placeholder": "Date",
+          "expiry.input.aria": "Enter date",
+          "expiry.picker.aria": "Open calendar; selection is copied to the date field",
+          "expiry.help": "Enter the date in this device's format, e.g. {sample}, or tap the calendar icon. Open Food Facts usually does not know the best-before date of your specific package.",
+          "location.label": "Yuvomi storage location",
+          "location.help.aria": "Storage location help",
+          "location.help": "The last successfully used location is saved in this browser and preselected for the next item.",
+          "location.none": "No location",
+          "category.label": "Yuvomi category",
+          "category.help.aria": "Category help",
+          "category.help": "The last successfully used category is saved in this browser and preselected. If none is selected, Yuvomi uses its last-used category.",
+          "category.default": "Yuvomi default (last-used category)",
+          "notes.label": "Notes",
+          "notes.help.aria": "Notes help",
+          "notes.help": "The barcode and product details are saved here because Yuvomi's pantry API has no dedicated barcode field.",
+          "notes.placeholder": "Brand, barcode, and other product details",
+          "note.barcode": "Barcode",
+          "note.openfoodfacts": "Open Food Facts",
+          "note.brand": "Brand",
+          "note.packSize": "Pack size",
+          "note.packaging": "Packaging",
+          "note.categories": "Categories (Open Food Facts)",
+          "note.ingredients": "Ingredients",
+          "pantry.add": "Add to Yuvomi pantry",
+          "settings.summary": "Yuvomi connection and settings",
+          "settings.intro": "API requests go directly from this browser to your Yuvomi instance. There is no intermediary server.",
+          "settings.url": "Yuvomi URL",
+          "settings.apiKey": "Yuvomi API key",
+          "settings.connect": "Connect and load locations",
+          "settings.export": "Export settings",
+          "settings.import": "Import JSON",
+          "settings.export.warning": "The export contains the API key in plain text. Store the JSON file securely and do not share it.",
+          "legal.data.from": "Product data from",
+          "legal.data.license": "is available under the",
+          "legal.data.individual": "individual records are available under the",
+          "legal.disclaimer": "Data may be incomplete or incorrect. Open Food Facts usually does not know the best-before date of your specific package. Settings are stored only in this browser. On a shared device, other browser users may be able to access the saved API key.",
+          "error.settings.invalid": "Saved settings are invalid. Please re-enter them or import a JSON backup.",
+          "error.selection.invalid": "The saved last selection is invalid and was ignored.",
+          "error.url.invalid": "Please enter a valid Yuvomi URL, including https://.",
+          "error.url.protocol": "The Yuvomi URL must start with https:// or http://.",
+          "error.url.credentials": "The Yuvomi URL must not contain credentials, query parameters, or fragments.",
+          "error.apiKey.missing": "Please enter the Yuvomi API key.",
+          "error.yuvomi.unreachable": "Yuvomi could not be reached. Check the URL, connection, and whether the instance allows browser requests from GitHub Pages via CORS.",
+          "error.yuvomi.auth": "Yuvomi denied access. Check the API key and its permissions.",
+          "error.yuvomi.detail": "Yuvomi: {detail}",
+          "error.http": "Yuvomi responded with HTTP {status}.",
+          "connection.failed": "Yuvomi connection failed",
+          "connection.success": "Connected to Yuvomi",
+          "settings.connecting": "Connecting to Yuvomi…",
+          "settings.connected": "Connected. Locations and categories were loaded; the API key is stored locally in this browser.",
+          "pantry.meta": "{locations} {locationWord} · {categories} {categoryWord} loaded",
+          "pantry.location.one": "location",
+          "pantry.location.many": "locations",
+          "pantry.category.one": "category",
+          "pantry.category.many": "categories",
+          "date.format.invalid": "Enter the date using this device's date format or choose it from the calendar.",
+          "date.value.invalid": "Please enter a valid calendar date.",
+          "product.barcode.invalid": "Enter a barcode containing 8 to 14 digits.",
+          "product.lookup": "Looking up product on Open Food Facts…",
+          "product.lookup.http": "Open Food Facts responded with HTTP {status}.",
+          "product.notFound": "No product found. You can enter the name and notes manually.",
+          "product.found": "Product found. Please check the details and the best-before date printed on the package.",
+          "product.lookup.failed": "Could not load product details.",
+          "camera.permission": "Camera access was denied. Allow Brave to access the camera for this website, then reload it.",
+          "camera.notFound": "No camera was found.",
+          "camera.busy": "The camera is in use or could not start. Close other camera apps and try again.",
+          "camera.rear": "The rear camera could not be selected. Check camera permissions and try again.",
+          "camera.start.detail": "Could not start the camera or scanner: {detail}",
+          "camera.start": "Could not start the camera or scanner. Check HTTPS and camera permissions.",
+          "camera.secure": "Camera scanning requires HTTPS or localhost. Opening the HTML file directly (file://) is not reliable for camera access.",
+          "camera.unsupported": "This browser does not support the built-in camera scanner. Please enter the barcode manually.",
+          "camera.unavailable": "Camera access is unavailable. Open the app over HTTPS or enter the barcode manually.",
+          "camera.formats": "This browser does not support compatible product barcode formats.",
+          "camera.running": "Camera is active. Hold the barcode steady in view.",
+          "camera.detect": "Could not read the barcode. Try again or enter it manually.",
+          "pantry.submitting": "Adding product to the Yuvomi pantry…",
+          "pantry.name.required": "Please enter a product name.",
+          "pantry.quantity.invalid": "Enter a valid quantity between 0 and 1,000,000.",
+          "pantry.added": "Product added to the Yuvomi pantry. The location and category remain selected.",
+          "pantry.added.selection.warning": "Product added, but the last location and category could not be saved in this browser.",
+          "pantry.add.failed": "Could not add the product.",
+          "settings.export.success": "Settings exported. The file contains the API key in plain text.",
+          "settings.import.invalid": "The JSON file does not contain a valid Yuvomi URL and API key.",
+          "settings.import.keyMissing": "The JSON file does not contain an API key.",
+          "settings.import.success": "Settings imported and saved locally. Checking the connection…",
+          "settings.import.failed": "Could not import the JSON file."
+        },
+        de: {
+          "page.title": "Vorrat scannen",
+          "brand.title": "Vorrat scannen",
+          "brand.subtitle": "Produkt scannen, Haltbarkeit ergänzen und in Yuvomi speichern.",
+          "product.heading": "Produkt hinzufügen",
+          "product.intro": "Scanne den Barcode oder gib ihn ein. Produktdaten kommen von Open Food Facts.",
+          "connection.disconnected": "Yuvomi nicht verbunden",
+          "barcode.label": "Barcode",
+          "barcode.help.aria": "Hinweis zum Kamera-Scan",
+          "barcode.help": "Der Kamera-Scan benötigt HTTPS, Kamerazugriff und BarcodeDetector. Falls dein Browser das nicht unterstützt, kannst du den Barcode manuell eingeben.",
+          "barcode.placeholder": "z. B. 4008400401623",
+          "barcode.scan": "▣ Scannen",
+          "barcode.scanner.instruction": "Barcode in den Rahmen halten.",
+          "common.cancel": "Abbrechen",
+          "barcode.lookup": "Produkt suchen",
+          "off.attribution.prefix": "Produktdatensatz:",
+          "product.name.label": "Produktname",
+          "product.name.placeholder": "z. B. Ketchup",
+          "quantity.label": "Menge im Vorrat",
+          "quantity.unit.aria": "Mengeneinheit",
+          "unit.pcs": "Stück",
+          "unit.pkg": "Packung",
+          "unit.can": "Dose",
+          "unit.bottle": "Flasche",
+          "unit.jar": "Glas",
+          "unit.bag": "Beutel",
+          "expiry.label": "Mindesthaltbar bis",
+          "expiry.help.aria": "Hinweis zum Mindesthaltbarkeitsdatum",
+          "expiry.input.placeholder": "Datum",
+          "expiry.input.aria": "Datum eintippen",
+          "expiry.picker.aria": "Kalender öffnen; die Auswahl wird ins Datumsfeld übernommen",
+          "expiry.help": "Gib das Datum im Format dieses Geräts ein (z. B. {sample}) oder tippe auf das Kalendersymbol. Open Food Facts kennt das Datum deiner konkreten Packung normalerweise nicht.",
+          "location.label": "Lagerort in Yuvomi",
+          "location.help.aria": "Hinweis zum gespeicherten Lagerort",
+          "location.help": "Der zuletzt erfolgreich verwendete Lagerort wird in diesem Browser gespeichert und für den nächsten Artikel vorausgewählt.",
+          "location.none": "Kein Lagerort",
+          "category.label": "Kategorie in Yuvomi",
+          "category.help.aria": "Hinweis zur Kategorie",
+          "category.help": "Die zuletzt erfolgreich verwendete Kategorie wird in diesem Browser gespeichert und vorausgewählt. Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.",
+          "category.default": "Yuvomi-Standard (zuletzt verwendete Kategorie)",
+          "notes.label": "Notizen",
+          "notes.help.aria": "Hinweis zu den Notizen",
+          "notes.help": "Barcode und Produktangaben werden hier mitgespeichert, da Yuvomis Vorrats-API kein eigenes Barcode-Feld anbietet.",
+          "notes.placeholder": "Marke, Barcode und weitere Produktinfos",
+          "note.barcode": "Barcode",
+          "note.openfoodfacts": "Open Food Facts",
+          "note.brand": "Marke",
+          "note.packSize": "Packungsgröße",
+          "note.packaging": "Verpackung",
+          "note.categories": "Kategorien (Open Food Facts)",
+          "note.ingredients": "Zutaten",
+          "pantry.add": "Zum Yuvomi-Vorrat hinzufügen",
+          "settings.summary": "Yuvomi-Verbindung und Einstellungen",
+          "settings.intro": "Die API-Anfrage geht direkt vom Browser an deine Yuvomi-Instanz. Es gibt keinen Zwischenserver.",
+          "settings.url": "Yuvomi-URL",
+          "settings.apiKey": "Yuvomi-API-Key",
+          "settings.connect": "Verbinden und Lagerorte laden",
+          "settings.export": "Einstellungen exportieren",
+          "settings.import": "JSON importieren",
+          "settings.export.warning": "Der Export enthält den API-Key im Klartext. Bewahre die JSON-Datei sicher auf und teile sie nicht.",
+          "legal.data.from": "Produktdaten von",
+          "legal.data.license": "stehen unter der",
+          "legal.data.individual": "einzelne Datensätze unter der",
+          "legal.disclaimer": "Die Angaben können unvollständig oder fehlerhaft sein. Open Food Facts kennt normalerweise nicht das Mindesthaltbarkeitsdatum deiner konkreten Packung. Einstellungen werden nur in diesem Browser gespeichert. Auf einem gemeinsam genutzten Gerät können andere Browsernutzer möglicherweise auf den gespeicherten API-Key zugreifen.",
+          "error.settings.invalid": "Gespeicherte Einstellungen sind ungültig. Bitte neu eintragen oder eine JSON-Sicherung importieren.",
+          "error.selection.invalid": "Die gespeicherte letzte Auswahl ist ungültig und wurde ignoriert.",
+          "error.url.invalid": "Bitte eine gültige Yuvomi-URL inklusive https:// eingeben.",
+          "error.url.protocol": "Die Yuvomi-URL muss mit https:// oder http:// beginnen.",
+          "error.url.credentials": "Die Yuvomi-URL darf keine Zugangsdaten, Abfrageparameter oder Fragmente enthalten.",
+          "error.apiKey.missing": "Bitte den Yuvomi-API-Key eingeben.",
+          "error.yuvomi.unreachable": "Yuvomi ist nicht erreichbar. Prüfe URL und Verbindung sowie, ob die Instanz Browserzugriffe von GitHub Pages per CORS erlaubt.",
+          "error.yuvomi.auth": "Yuvomi hat den Zugriff abgelehnt. Prüfe API-Key und Berechtigungen.",
+          "error.yuvomi.detail": "Yuvomi: {detail}",
+          "error.http": "Yuvomi antwortete mit HTTP {status}.",
+          "connection.failed": "Yuvomi-Verbindung fehlgeschlagen",
+          "connection.success": "Mit Yuvomi verbunden",
+          "settings.connecting": "Verbinde mit Yuvomi …",
+          "settings.connected": "Verbindung erfolgreich. Lagerorte und Kategorien wurden geladen; der API-Key ist lokal in diesem Browser gespeichert.",
+          "pantry.meta": "{locations} {locationWord} · {categories} {categoryWord} geladen",
+          "pantry.location.one": "Lagerort",
+          "pantry.location.many": "Lagerorte",
+          "pantry.category.one": "Kategorie",
+          "pantry.category.many": "Kategorien",
+          "date.format.invalid": "Bitte das Datum im Format dieses Geräts eingeben oder im Kalender auswählen.",
+          "date.value.invalid": "Bitte ein gültiges Kalenderdatum eingeben.",
+          "product.barcode.invalid": "Bitte einen Barcode mit 8 bis 14 Ziffern eingeben.",
+          "product.lookup": "Suche Produkt bei Open Food Facts …",
+          "product.lookup.http": "Open Food Facts antwortete mit HTTP {status}.",
+          "product.notFound": "Kein Produkt gefunden. Name und Notizen können manuell eingegeben werden.",
+          "product.found": "Produkt gefunden. Bitte Angaben und das aufgedruckte Mindesthaltbarkeitsdatum prüfen.",
+          "product.lookup.failed": "Produktdaten konnten nicht geladen werden.",
+          "camera.permission": "Kamerazugriff verweigert. Erlaube Brave den Kamerazugriff für diese Website und lade sie neu.",
+          "camera.notFound": "Es wurde keine Kamera gefunden.",
+          "camera.busy": "Die Kamera ist belegt oder konnte nicht gestartet werden. Schließe andere Kamera-Apps und versuche es erneut.",
+          "camera.rear": "Die rückseitige Kamera konnte nicht ausgewählt werden. Prüfe die Kameraberechtigung und versuche es erneut.",
+          "camera.start.detail": "Kamera oder Scanner konnte nicht gestartet werden: {detail}",
+          "camera.start": "Kamera oder Scanner konnte nicht gestartet werden. Prüfe HTTPS und die Kameraberechtigung.",
+          "camera.secure": "Für den Kamera-Scan muss die App über HTTPS oder localhost geöffnet werden. Eine direkt geöffnete HTML-Datei (file://) reicht dafür nicht zuverlässig aus.",
+          "camera.unsupported": "Dieser Browser unterstützt keinen integrierten Kamera-Scanner. Bitte den Barcode manuell eingeben.",
+          "camera.unavailable": "Kamerazugriff ist nicht verfügbar. Öffne die App über HTTPS oder gib den Barcode manuell ein.",
+          "camera.formats": "Dieser Browser unterstützt keine passenden Produkt-Barcodeformate.",
+          "camera.running": "Kamera läuft. Halte den Barcode ruhig im Bild.",
+          "camera.detect": "Barcode konnte nicht gelesen werden. Bitte erneut versuchen oder manuell eingeben.",
+          "pantry.submitting": "Füge Produkt zum Yuvomi-Vorrat hinzu …",
+          "pantry.name.required": "Bitte einen Produktnamen eingeben.",
+          "pantry.quantity.invalid": "Bitte eine gültige Menge zwischen 0 und 1.000.000 eingeben.",
+          "pantry.added": "Produkt wurde zum Yuvomi-Vorrat hinzugefügt. Lagerort und Kategorie bleiben vorausgewählt.",
+          "pantry.added.selection.warning": "Produkt wurde hinzugefügt, aber die letzte Lagerort- und Kategorieauswahl konnte nicht im Browser gespeichert werden.",
+          "pantry.add.failed": "Produkt konnte nicht hinzugefügt werden.",
+          "settings.export.success": "Einstellungen exportiert. Die Datei enthält den API-Key im Klartext.",
+          "settings.import.invalid": "Die JSON-Datei enthält keine gültige Yuvomi-URL und keinen API-Key.",
+          "settings.import.keyMissing": "Die JSON-Datei enthält keinen API-Key.",
+          "settings.import.success": "Einstellungen importiert und lokal gespeichert. Verbindung wird geprüft …",
+          "settings.import.failed": "JSON-Datei konnte nicht importiert werden."
+        }
+      };
       const expiryFormatter = new Intl.DateTimeFormat(undefined, {
         year: "numeric",
         month: "2-digit",
@@ -427,6 +660,37 @@
       let scanFrame = null;
       let scannerActive = false;
 
+      function resolveLanguage() {
+        const preferred = navigator.languages && navigator.languages.length
+          ? navigator.languages[0]
+          : navigator.language;
+        return preferred && preferred.toLowerCase().startsWith("de") ? "de" : "en";
+      }
+
+      function t(key, values) {
+        let text = messages[language][key] || messages.en[key] || key;
+        if (values) {
+          text = text.replace(/\{(\w+)\}/g, (match, name) => (
+            Object.prototype.hasOwnProperty.call(values, name) ? values[name] : match
+          ));
+        }
+        return text;
+      }
+
+      function applyTranslations() {
+        document.documentElement.lang = language;
+        document.querySelectorAll("[data-i18n]").forEach((element) => {
+          element.textContent = t(element.dataset.i18n);
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+          element.placeholder = t(element.dataset.i18nPlaceholder);
+        });
+        document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+          element.setAttribute("aria-label", t(element.dataset.i18nAria));
+        });
+        document.title = t("page.title");
+      }
+
       function setStatus(element, message, kind) {
         element.textContent = message || "";
         element.className = "status" + (kind ? " " + kind : "");
@@ -445,7 +709,7 @@
             apiKey: typeof value.apiKey === "string" ? value.apiKey : ""
           };
         } catch (error) {
-          setStatus($("settings-status"), "Gespeicherte Einstellungen sind ungültig. Bitte neu eintragen oder JSON importieren.", "error");
+          setStatus($("settings-status"), t("error.settings.invalid"), "error");
           return { baseUrl: "", apiKey: "" };
         }
       }
@@ -458,7 +722,7 @@
             category: typeof value.category === "string" ? value.category : ""
           };
         } catch (error) {
-          setStatus($("settings-status"), "Die gespeicherte letzte Auswahl ist ungültig und wurde ignoriert.", "error");
+          setStatus($("settings-status"), t("error.selection.invalid"), "error");
           return { locationId: "", category: "" };
         }
       }
@@ -468,13 +732,13 @@
         try {
           url = new URL(value.trim());
         } catch (error) {
-          throw new Error("Bitte eine gültige Yuvomi-URL inklusive https:// eingeben.");
+          throw new Error(t("error.url.invalid"));
         }
         if (url.protocol !== "https:" && url.protocol !== "http:") {
-          throw new Error("Die Yuvomi-URL muss mit https:// oder http:// beginnen.");
+          throw new Error(t("error.url.protocol"));
         }
         if (url.username || url.password || url.search || url.hash) {
-          throw new Error("Die Yuvomi-URL darf keine Zugangsdaten, Abfrageparameter oder Fragmente enthalten.");
+          throw new Error(t("error.url.credentials"));
         }
         return url.href.replace(/\/+$/, "");
       }
@@ -482,7 +746,7 @@
       function currentConfig() {
         const baseUrl = normalizeBaseUrl($("api-url").value);
         const apiKey = $("api-key").value.trim();
-        if (!apiKey) throw new Error("Bitte den Yuvomi-API-Key eingeben.");
+        if (!apiKey) throw new Error(t("error.apiKey.missing"));
         return { baseUrl, apiKey };
       }
 
@@ -499,7 +763,7 @@
             credentials: "omit"
           });
         } catch (error) {
-          throw new Error("Yuvomi ist nicht erreichbar. Prüfe die URL, die Verbindung und ob die Instanz Browserzugriffe von GitHub Pages per CORS erlaubt.");
+          throw new Error(t("error.yuvomi.unreachable"));
         }
 
         const text = await response.text();
@@ -513,9 +777,9 @@
             ? (payload.message || payload.error || payload.detail || payload.title)
             : "";
           if (response.status === 401 || response.status === 403) {
-            throw new Error("Yuvomi hat den Zugriff abgelehnt. Prüfe API-Key und Berechtigungen.");
+            throw new Error(t("error.yuvomi.auth"));
           }
-          throw new Error(detail ? "Yuvomi: " + detail : "Yuvomi antwortete mit HTTP " + response.status + ".");
+          throw new Error(detail ? t("error.yuvomi.detail", { detail }) : t("error.http", { status: response.status }));
         }
         return payload;
       }
@@ -553,7 +817,7 @@
         locations = items.filter((item) => item && (item.id !== undefined || item.location_id !== undefined));
         const select = $("location");
         const selectedId = lastSelection.locationId || select.value;
-        select.replaceChildren(new Option("Kein Lagerort", ""));
+        select.replaceChildren(new Option(t("location.none"), ""));
         for (const location of locations) {
           const id = location.id !== undefined ? location.id : location.location_id;
           const name = location.name || location.title || ("Lagerort " + id);
@@ -569,7 +833,7 @@
         categories = items.filter((item) => item && typeof item.name === "string" && item.name.trim());
         const select = $("category");
         const selectedCategory = lastSelection.category || select.value;
-        select.replaceChildren(new Option("Yuvomi-Standard (zuletzt verwendete Kategorie)", ""));
+        select.replaceChildren(new Option(t("category.default"), ""));
         for (const category of categories) {
           select.add(new Option(category.name, category.name));
         }
@@ -601,14 +865,14 @@
           month = parts.month;
           day = parts.day;
         } else {
-          throw new Error("Bitte das Datum im Format dieses Geräts eingeben oder im Kalender auswählen.");
+          throw new Error(t("date.format.invalid"));
         }
 
         const date = new Date(0);
         date.setUTCHours(0, 0, 0, 0);
         date.setUTCFullYear(year, month - 1, day);
         if (year < 1 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-          throw new Error("Bitte ein gültiges Kalenderdatum eingeben.");
+          throw new Error(t("date.value.invalid"));
         }
         return String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
       }
@@ -635,13 +899,16 @@
         const exampleDate = new Date(Date.UTC(2026, 11, 31));
         const sample = expiryFormatter.format(exampleDate);
         $("expires-on").placeholder = sample;
-        $("expiry-hint").textContent = "Datumsformat dieses Geräts, z. B. " + sample
-          + " eintippen oder das Kalendersymbol antippen. Open Food Facts kennt das Datum deiner konkreten Packung normalerweise nicht.";
+        $("expiry-hint").textContent = t("expiry.help", { sample });
       }
 
       function updatePantryMeta() {
-        $("pantry-meta").textContent = locations.length + " Lagerorte · " + categories.length
-          + (categories.length === 1 ? " Kategorie geladen" : " Kategorien geladen");
+        $("pantry-meta").textContent = t("pantry.meta", {
+          locations: locations.length,
+          categories: categories.length,
+          locationWord: t(locations.length === 1 ? "pantry.location.one" : "pantry.location.many"),
+          categoryWord: t(categories.length === 1 ? "pantry.category.one" : "pantry.category.many")
+        });
       }
 
       function buildProductName(productName, brands) {
@@ -679,7 +946,7 @@
       async function connect() {
         const button = $("connect-button");
         button.disabled = true;
-        setStatus($("settings-status"), "Verbinde mit Yuvomi …");
+        setStatus($("settings-status"), t("settings.connecting"));
         try {
           const config = currentConfig();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
@@ -689,10 +956,10 @@
           ]);
           renderLocations(asLocations(locationsPayload));
           renderCategories(asCategories(categoriesPayload));
-          setConnection("Mit Yuvomi verbunden", "ok");
-          setStatus($("settings-status"), "Verbindung erfolgreich. Lagerorte und Kategorien wurden geladen; der API-Key ist lokal in diesem Browser gespeichert.", "success");
+          setConnection(t("connection.success"), "ok");
+          setStatus($("settings-status"), t("settings.connected"), "success");
         } catch (error) {
-          setConnection("Yuvomi-Verbindung fehlgeschlagen", "error");
+          setConnection(t("connection.failed"), "error");
           setStatus($("settings-status"), error.message, "error");
         } finally {
           button.disabled = false;
@@ -700,19 +967,19 @@
       }
 
       function fillFromProduct(product, barcode) {
-        const productName = product.product_name_de || product.product_name || "";
+        const productName = product.product_name_en || product.product_name || product.product_name_de || "";
         if (productName) $("name").value = buildProductName(productName, product.brands);
         const productUrl = "https://world.openfoodfacts.org/product/" + encodeURIComponent(barcode);
-        const noteParts = ["Barcode: " + barcode];
-        noteParts.push("Open Food Facts: " + productUrl);
-        if (product.brands) noteParts.push("Marke: " + product.brands);
-        if (product.quantity) noteParts.push("Packungsgröße: " + product.quantity);
-        if (product.packaging) noteParts.push("Verpackung: " + product.packaging);
+        const noteParts = [t("note.barcode") + ": " + barcode];
+        noteParts.push(t("note.openfoodfacts") + ": " + productUrl);
+        if (product.brands) noteParts.push(t("note.brand") + ": " + product.brands);
+        if (product.quantity) noteParts.push(t("note.packSize") + ": " + product.quantity);
+        if (product.packaging) noteParts.push(t("note.packaging") + ": " + product.packaging);
         if (product.categories) {
           const categories = product.categories.split(",").map((category) => category.trim()).filter(Boolean);
-          if (categories.length) noteParts.push("Kategorien (Open Food Facts): " + categories.join(", "));
+          if (categories.length) noteParts.push(t("note.categories") + ": " + categories.join(", "));
         }
-        if (product.ingredients_text) noteParts.push("Zutaten: " + product.ingredients_text);
+        if (product.ingredients_text) noteParts.push(t("note.ingredients") + ": " + product.ingredients_text);
         $("notes").value = noteParts.join("\n").slice(0, 5000);
         $("off-product-link").href = productUrl;
         $("off-attribution").hidden = false;
@@ -721,28 +988,28 @@
       async function lookupProduct() {
         const barcode = $("barcode").value.trim();
         if (!/^[0-9]{8,14}$/.test(barcode)) {
-          setStatus($("product-status"), "Bitte einen Barcode mit 8 bis 14 Ziffern eingeben.", "error");
+          setStatus($("product-status"), t("product.barcode.invalid"), "error");
           $("barcode").focus();
           return;
         }
         const button = $("lookup-button");
         button.disabled = true;
         $("off-attribution").hidden = true;
-        setStatus($("product-status"), "Suche Produkt bei Open Food Facts …");
+        setStatus($("product-status"), t("product.lookup"));
         try {
           const url = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode)
-            + ".json?fields=" + encodeURIComponent(OFF_FIELDS) + "&lc=de";
+            + ".json?fields=" + encodeURIComponent(OFF_FIELDS) + "&lc=en";
           const response = await fetch(url, { headers: { Accept: "application/json" } });
-          if (!response.ok) throw new Error("Open Food Facts antwortete mit HTTP " + response.status + ".");
+          if (!response.ok) throw new Error(t("product.lookup.http", { status: response.status }));
           const result = await response.json();
           if (result.status !== 1 || !result.product) {
-            throw new Error("Kein Produkt gefunden. Name und Notizen können manuell eingegeben werden.");
+            throw new Error(t("product.notFound"));
           }
           fillFromProduct(result.product, barcode);
-          setStatus($("product-status"), "Produkt gefunden. Bitte Angaben und das aufgedruckte Mindesthaltbarkeitsdatum prüfen.", "success");
+          setStatus($("product-status"), t("product.found"), "success");
           $("name").focus();
         } catch (error) {
-          setStatus($("product-status"), error.message || "Produktdaten konnten nicht geladen werden.", "error");
+          setStatus($("product-status"), error.message || t("product.lookup.failed"), "error");
         } finally {
           button.disabled = false;
         }
@@ -762,34 +1029,34 @@
 
       function cameraErrorMessage(error) {
         if (error && (error.name === "NotAllowedError" || error.name === "SecurityError")) {
-          return "Kamerazugriff verweigert. Erlaube Brave den Kamerazugriff für diese Website und lade sie neu.";
+          return t("camera.permission");
         }
         if (error && error.name === "NotFoundError") {
-          return "Es wurde keine Kamera gefunden.";
+          return t("camera.notFound");
         }
         if (error && error.name === "NotReadableError") {
-          return "Die Kamera ist belegt oder konnte nicht gestartet werden. Schließe andere Kamera-Apps und versuche es erneut.";
+          return t("camera.busy");
         }
         if (error && error.name === "OverconstrainedError") {
-          return "Die rückseitige Kamera konnte nicht ausgewählt werden. Prüfe die Kameraberechtigung und versuche es erneut.";
+          return t("camera.rear");
         }
         const detail = error && (error.message || error.name);
         return detail
-          ? "Kamera oder Scanner konnte nicht gestartet werden: " + detail
-          : "Kamera oder Scanner konnte nicht gestartet werden. Prüfe HTTPS und die Kameraberechtigung.";
+          ? t("camera.start.detail", { detail })
+          : t("camera.start");
       }
 
       async function startScanner() {
         if (window.location.protocol === "file:" || !window.isSecureContext) {
-          setStatus($("product-status"), "Für den Kamera-Scan muss die App über HTTPS oder localhost geöffnet werden. Eine direkt geöffnete HTML-Datei (file://) reicht dafür nicht zuverlässig aus.", "error");
+          setStatus($("product-status"), t("camera.secure"), "error");
           return;
         }
         if (!("BarcodeDetector" in window)) {
-          setStatus($("product-status"), "Dieser Browser unterstützt keinen integrierten Kamera-Scanner. Bitte den Barcode manuell eingeben.", "error");
+          setStatus($("product-status"), t("camera.unsupported"), "error");
           return;
         }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          setStatus($("product-status"), "Kamerazugriff ist nicht verfügbar. Öffne die App über HTTPS oder gib den Barcode manuell ein.", "error");
+          setStatus($("product-status"), t("camera.unavailable"), "error");
           return;
         }
         try {
@@ -797,14 +1064,14 @@
           $("scanner").classList.add("active");
           const supported = await window.BarcodeDetector.getSupportedFormats();
           const formats = ["ean_13", "ean_8", "upc_a", "upc_e", "itf"].filter((format) => supported.includes(format));
-          if (!formats.length) throw new Error("Dieser Browser unterstützt keine passenden Produkt-Barcodeformate.");
+          if (!formats.length) throw new Error(t("camera.formats"));
           const detector = new window.BarcodeDetector({ formats });
           cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" } } });
           video.srcObject = cameraStream;
           await video.play();
           scannerActive = true;
           let detectionFailures = 0;
-          setStatus($("product-status"), "Kamera läuft. Halte den Barcode ruhig im Bild.");
+          setStatus($("product-status"), t("camera.running"));
 
           const scan = async () => {
             if (!scannerActive || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
@@ -828,7 +1095,7 @@
                 return;
               }
               stopScanner();
-              setStatus($("product-status"), cameraErrorMessage(error), "error");
+              setStatus($("product-status"), t("camera.detect"), "error");
               return;
             }
             detectionFailures = 0;
@@ -846,14 +1113,14 @@
         if (!form.reportValidity()) return;
         const button = $("add-button");
         button.disabled = true;
-        setStatus($("product-status"), "Füge Produkt zum Yuvomi-Vorrat hinzu …");
+        setStatus($("product-status"), t("pantry.submitting"));
         try {
           const config = currentConfig();
           const name = $("name").value.trim();
-          if (!name) throw new Error("Bitte einen Produktnamen eingeben.");
+          if (!name) throw new Error(t("pantry.name.required"));
           const quantity = Number($("quantity").value);
           if (!Number.isFinite(quantity) || quantity < 0 || quantity > 1000000) {
-            throw new Error("Bitte eine gültige Menge zwischen 0 und 1.000.000 eingeben.");
+            throw new Error(t("pantry.quantity.invalid"));
           }
           const locationId = $("location").value;
           const expiresOn = parseExpiryDate($("expires-on").value);
@@ -886,12 +1153,12 @@
           setStatus(
             $("product-status"),
             selectionSaved
-              ? "Produkt wurde zum Yuvomi-Vorrat hinzugefügt. Lagerort und Kategorie bleiben vorausgewählt."
-              : "Produkt wurde hinzugefügt, aber die letzte Lagerort- und Kategorieauswahl konnte nicht im Browser gespeichert werden.",
+              ? t("pantry.added")
+              : t("pantry.added.selection.warning"),
             selectionSaved ? "success" : "error"
           );
         } catch (error) {
-          setStatus($("product-status"), error.message || "Produkt konnte nicht hinzugefügt werden.", "error");
+          setStatus($("product-status"), error.message || t("pantry.add.failed"), "error");
         } finally {
           button.disabled = false;
         }
@@ -907,7 +1174,7 @@
           link.download = "yuvomi-pantry-settings.json";
           link.click();
           URL.revokeObjectURL(url);
-          setStatus($("settings-status"), "Einstellungen exportiert. Die Datei enthält den API-Key im Klartext.", "success");
+          setStatus($("settings-status"), t("settings.export.success"), "success");
         } catch (error) {
           setStatus($("settings-status"), error.message, "error");
         }
@@ -917,23 +1184,24 @@
         try {
           const value = JSON.parse(await file.text());
           if (!value || typeof value !== "object" || typeof value.baseUrl !== "string" || typeof value.apiKey !== "string") {
-            throw new Error("Die JSON-Datei enthält keine gültige Yuvomi-URL und keinen API-Key.");
+            throw new Error(t("settings.import.invalid"));
           }
           const config = { baseUrl: normalizeBaseUrl(value.baseUrl), apiKey: value.apiKey.trim() };
-          if (!config.apiKey) throw new Error("Die JSON-Datei enthält keinen API-Key.");
+          if (!config.apiKey) throw new Error(t("settings.import.keyMissing"));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
           $("api-url").value = config.baseUrl;
           $("api-key").value = config.apiKey;
-          setStatus($("settings-status"), "Einstellungen importiert und lokal gespeichert. Verbindung wird geprüft …", "success");
+          setStatus($("settings-status"), t("settings.import.success"), "success");
           await connect();
         } catch (error) {
-          setStatus($("settings-status"), error.message || "JSON-Datei konnte nicht importiert werden.", "error");
+          setStatus($("settings-status"), error.message || t("settings.import.failed"), "error");
         } finally {
           $("import-file").value = "";
         }
       }
 
       function initialize() {
+        applyTranslations();
         initializeExpiryInput();
         lastSelection = readLastSelection();
         const config = readSettings();
