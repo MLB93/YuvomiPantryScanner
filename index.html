@@ -288,6 +288,7 @@
           <select id="location" name="location_id">
             <option value="">Kein Lagerort</option>
           </select>
+          <p class="hint">Der zuletzt erfolgreich verwendete Lagerort bleibt vorausgewählt.</p>
         </div>
 
         <div class="field">
@@ -295,7 +296,7 @@
           <select id="category" name="category">
             <option value="">Yuvomi-Standard (zuletzt verwendete Kategorie)</option>
           </select>
-          <p class="hint">Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.</p>
+          <p class="hint">Die zuletzt erfolgreich verwendete Kategorie bleibt vorausgewählt. Ohne Auswahl verwendet Yuvomi seine zuletzt verwendete Kategorie.</p>
         </div>
 
         <div class="field">
@@ -342,6 +343,7 @@
       "use strict";
 
       const STORAGE_KEY = "yuvomi-pantry-scanner.settings.v1";
+      const LAST_SELECTION_KEY = "yuvomi-pantry-scanner.last-selection.v1";
       const API_KEY_HEADER = "X-API-Key";
       const OFF_FIELDS = "product_name,product_name_de,brands,quantity,packaging,categories,ingredients_text";
       const expiryFormatter = new Intl.DateTimeFormat(undefined, {
@@ -360,6 +362,7 @@
       const settings = $("settings");
       let locations = [];
       let categories = [];
+      let lastSelection = { locationId: "", category: "" };
       let cameraStream = null;
       let scanFrame = null;
       let scannerActive = false;
@@ -384,6 +387,19 @@
         } catch (error) {
           setStatus($("settings-status"), "Gespeicherte Einstellungen sind ungültig. Bitte neu eintragen oder JSON importieren.", "error");
           return { baseUrl: "", apiKey: "" };
+        }
+      }
+
+      function readLastSelection() {
+        try {
+          const value = JSON.parse(localStorage.getItem(LAST_SELECTION_KEY) || "{}");
+          return {
+            locationId: typeof value.locationId === "string" ? value.locationId : "",
+            category: typeof value.category === "string" ? value.category : ""
+          };
+        } catch (error) {
+          setStatus($("settings-status"), "Die gespeicherte letzte Auswahl ist ungültig und wurde ignoriert.", "error");
+          return { locationId: "", category: "" };
         }
       }
 
@@ -476,11 +492,15 @@
       function renderLocations(items) {
         locations = items.filter((item) => item && (item.id !== undefined || item.location_id !== undefined));
         const select = $("location");
+        const selectedId = lastSelection.locationId || select.value;
         select.replaceChildren(new Option("Kein Lagerort", ""));
         for (const location of locations) {
           const id = location.id !== undefined ? location.id : location.location_id;
           const name = location.name || location.title || ("Lagerort " + id);
           select.add(new Option(name, String(id)));
+        }
+        if (Array.from(select.options).some((option) => option.value === selectedId)) {
+          select.value = selectedId;
         }
         updatePantryMeta();
       }
@@ -488,9 +508,13 @@
       function renderCategories(items) {
         categories = items.filter((item) => item && typeof item.name === "string" && item.name.trim());
         const select = $("category");
+        const selectedCategory = lastSelection.category || select.value;
         select.replaceChildren(new Option("Yuvomi-Standard (zuletzt verwendete Kategorie)", ""));
         for (const category of categories) {
           select.add(new Option(category.name, category.name));
+        }
+        if (Array.from(select.options).some((option) => option.value === selectedCategory)) {
+          select.value = selectedCategory;
         }
         updatePantryMeta();
       }
@@ -747,13 +771,29 @@
             notes: $("notes").value.trim() || null
           };
           await requestYuvomi("/pantry", { method: "POST", body: JSON.stringify(body) });
+          lastSelection = {
+            locationId: locationId ? String(locationId) : "",
+            category: $("category").value
+          };
+          let selectionSaved = true;
+          try {
+            localStorage.setItem(LAST_SELECTION_KEY, JSON.stringify(lastSelection));
+          } catch (error) {
+            selectionSaved = false;
+          }
           form.reset();
           $("quantity").value = "1";
           $("unit").value = "pcs";
-          $("location").value = "";
-          $("category").value = "";
+          $("location").value = lastSelection.locationId;
+          $("category").value = lastSelection.category;
           $("off-attribution").hidden = true;
-          setStatus($("product-status"), "Produkt wurde zum Yuvomi-Vorrat hinzugefügt.", "success");
+          setStatus(
+            $("product-status"),
+            selectionSaved
+              ? "Produkt wurde zum Yuvomi-Vorrat hinzugefügt. Lagerort und Kategorie bleiben vorausgewählt."
+              : "Produkt wurde hinzugefügt, aber die letzte Lagerort- und Kategorieauswahl konnte nicht im Browser gespeichert werden.",
+            selectionSaved ? "success" : "error"
+          );
         } catch (error) {
           setStatus($("product-status"), error.message || "Produkt konnte nicht hinzugefügt werden.", "error");
         } finally {
@@ -799,6 +839,7 @@
 
       function initialize() {
         initializeExpiryInput();
+        lastSelection = readLastSelection();
         const config = readSettings();
         $("api-url").value = config.baseUrl;
         $("api-key").value = config.apiKey;
