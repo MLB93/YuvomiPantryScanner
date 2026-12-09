@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Vorrat scannen</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c3025;
+      --muted: #64736a;
+      --line: #dce5dc;
+      --paper: #fff;
+      --canvas: #f5f7f2;
+      --green: #245c3d;
+      --green-dark: #19452d;
+      --green-soft: #e8f1e8;
+      --orange: #a44f18;
+      --red: #a22d2d;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .page {
+      width: min(100% - 32px, 720px);
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--green);
+      color: white;
+      font-size: 23px;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 2px; font-size: 1.45rem; letter-spacing: -0.035em; }
+    h2 { margin-bottom: 6px; font-size: 1.08rem; letter-spacing: -0.015em; }
+    .brand p, .subtle { margin: 0; color: var(--muted); font-size: .91rem; }
+
+    .card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: 0 8px 26px rgb(23 53 33 / 4%);
+    }
+
+    .card + .card { margin-top: 16px; }
+    .section-heading { margin-bottom: 18px; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.5; }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--canvas);
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .connection-state { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #98a69b; }
+    .dot.ok { background: #26874a; }
+    .dot.error { background: var(--red); }
+
+    .field { min-width: 0; }
+    .field label, .label {
+      display: block;
+      margin: 0 0 7px;
+      font-size: .88rem;
+      font-weight: 650;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid #cbd6cc;
+      border-radius: 11px;
+      background: white;
+      color: var(--ink);
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, select:focus, textarea:focus, button:focus-visible, summary:focus-visible {
+      outline: 3px solid rgb(48 125 76 / 24%);
+      outline-offset: 2px;
+      border-color: var(--green);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .stack { display: grid; gap: 15px; }
+    .barcode-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .quantity-row { display: grid; grid-template-columns: 1fr 132px; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 15px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: var(--green);
+      color: white;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .button:hover { background: var(--green-dark); }
+    .button:active { transform: translateY(1px); }
+    .button.secondary { border-color: var(--line); background: white; color: var(--ink); }
+    .button.secondary:hover { background: var(--canvas); }
+    .button:disabled { cursor: wait; opacity: .65; }
+    .full-width { width: 100%; min-height: 50px; font-size: 1rem; }
+
+    .divider { height: 1px; margin: 20px 0; background: var(--line); }
+    .hint { margin: 7px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+    .warning {
+      margin-top: 13px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: #fff5e9;
+      color: #75431f;
+      font-size: .83rem;
+      line-height: 1.45;
+    }
+
+    details.settings { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 15px; }
+    details.settings summary { width: fit-content; color: var(--green-dark); font-size: .9rem; font-weight: 650; cursor: pointer; }
+    .settings-content { padding-top: 16px; }
+    .backup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .file-label { position: relative; overflow: hidden; }
+    .file-label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+    .status { min-height: 1.2em; margin: 10px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    .status.error { color: var(--red); }
+    .status.success { color: var(--green-dark); }
+    .scanner { display: none; margin-top: 12px; overflow: hidden; border-radius: 14px; background: #14251b; }
+    .scanner.active { display: block; }
+    .scanner video { display: block; width: 100%; max-height: 320px; object-fit: cover; }
+    .scanner p { margin: 0; padding: 9px 12px; color: white; font-size: .84rem; }
+    .legal { margin: 18px 4px 0; color: var(--muted); font-size: .79rem; line-height: 1.5; }
+    .required { color: var(--orange); }
+
+    @media (max-width: 560px) {
+      .page { width: min(100% - 22px, 720px); padding-top: 20px; }
+      .card { padding: 17px; border-radius: 17px; }
+      .grid { grid-template-columns: 1fr; }
+      .quantity-row { grid-template-columns: 1fr 112px; }
+      .connection { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">🥫</div>
+      <div>
+        <h1>Vorrat scannen</h1>
+        <p>Produkt erkennen, Haltbarkeit ergänzen, in Yuvomi speichern.</p>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="product-heading">
+      <div class="section-heading">
+        <h2 id="product-heading">Produkt hinzufügen</h2>
+        <p>Scanne den Barcode oder gib ihn ein. Produktdaten kommen von Open Food Facts.</p>
+      </div>
+
+      <div class="connection" aria-live="polite">
+        <span class="connection-state"><span class="dot" id="connection-dot"></span><span id="connection-label">Yuvomi nicht verbunden</span></span>
+        <span id="location-count"></span>
+      </div>
+
+      <form id="product-form" class="stack">
+        <div class="field">
+          <label for="barcode">Barcode</label>
+          <div class="barcode-row">
+            <input id="barcode" name="barcode" inputmode="numeric" autocomplete="off" placeholder="z. B. 4008400401623">
+            <button class="button secondary" id="scan-button" type="button">▣ Scannen</button>
+          </div>
+          <div class="scanner" id="scanner" aria-live="polite">
+            <video id="camera-video" muted playsinline></video>
+            <p>Barcode in den Rahmen halten. <button class="button secondary" id="stop-scan" type="button">Abbrechen</button></p>
+          </div>
+          <div class="actions" style="margin-top: 9px">
+            <button class="button secondary" id="lookup-button" type="button">Produkt suchen</button>
+          </div>
+          <p class="hint">Der Kamera-Scan benötigt HTTPS, Kamerazugriff und BarcodeDetector. Falls dein Browser das nicht unterstützt, kannst du den Barcode manuell eingeben.</p>
+          <p class="hint" id="off-attribution" hidden>Produktdatensatz: <a id="off-product-link" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL 1.0 / DBCL 1.0).</p>
+        </div>
+
+        <div class="field">
+          <label for="name">Produktname <span class="required">*</span></label>
+          <input id="name" name="name" maxlength="200" required autocomplete="off" placeholder="z. B. Ketchup">
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="quantity">Menge im Vorrat</label>
+            <div class="quantity-row">
+              <input id="quantity" name="quantity" type="number" min="0" max="1000000" step="0.01" value="1">
+              <select id="unit" name="unit" aria-label="Mengeneinheit">
+                <option value="pcs">Stück</option>
+                <option value="g">g</option>
+                <option value="kg">kg</option>
+                <option value="ml">ml</option>
+                <option value="l">l</option>
+                <option value="pkg">Packung</option>
+                <option value="can">Dose</option>
+                <option value="bottle">Flasche</option>
+                <option value="jar">Glas</option>
+                <option value="bag">Beutel</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="expires-on">Mindesthaltbar bis</label>
+            <input id="expires-on" name="expires_on" type="date">
+            <p class="hint">Open Food Facts kennt das Datum der einzelnen Packung normalerweise nicht. Bitte vom Etikett übernehmen.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="location">Lagerort in Yuvomi</label>
+          <select id="location" name="location_id">
+            <option value="">Kein Lagerort</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="notes">Notizen</label>
+          <textarea id="notes" name="notes" maxlength="5000" placeholder="Marke, Barcode und weitere Produktinfos"></textarea>
+          <p class="hint">Barcode und Produktangaben werden hier mitgespeichert, da Yuvomis Vorrats-API kein eigenes Barcode-Feld anbietet.</p>
+        </div>
+
+        <button class="button full-width" id="add-button" type="submit">Zum Yuvomi-Vorrat hinzufügen</button>
+      </form>
+
+      <p class="status" id="product-status" role="status" aria-live="polite"></p>
+
+      <details class="settings" id="settings">
+        <summary>Yuvomi-Verbindung und Einstellungen</summary>
+        <div class="settings-content stack">
+          <p class="subtle">Die API-Anfrage geht direkt vom Browser an deine Yuvomi-Instanz. Es gibt keinen Zwischenserver.</p>
+          <div class="field">
+            <label for="api-url">Yuvomi-URL</label>
+            <input id="api-url" type="url" autocomplete="url" placeholder="https://yuvomi.example.com">
+          </div>
+          <div class="field">
+            <label for="api-key">Yuvomi-API-Key</label>
+            <input id="api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="API-Key">
+          </div>
+          <div class="actions">
+            <button class="button" id="connect-button" type="button">Verbinden und Lagerorte laden</button>
+          </div>
+          <div class="backup-row">
+            <button class="button secondary" id="export-button" type="button">Einstellungen exportieren</button>
+            <label class="button secondary file-label">JSON importieren<input id="import-file" type="file" accept="application/json,.json"></label>
+          </div>
+          <p class="hint">Der Export enthält den API-Key im Klartext. Bewahre die JSON-Datei sicher auf und teile sie nicht.</p>
+          <p class="status" id="settings-status" role="status" aria-live="polite"></p>
+        </div>
+      </details>
+    </section>
+
+    <p class="legal">Produktdaten von <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> stehen unter der <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>; einzelne Datensätze unter der <a href="https://opendatacommons.org/licenses/dbcl/1.0/" target="_blank" rel="noopener noreferrer">DBCL 1.0</a>. Die Angaben können unvollständig oder fehlerhaft sein. Open Food Facts kennt normalerweise nicht das Mindesthaltbarkeitsdatum deiner konkreten Packung. Einstellungen werden nur in diesem Browser gespeichert. Auf einem gemeinsam genutzten Gerät kann der gespeicherte API-Key von anderen Browsernutzern eingesehen werden.</p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "yuvomi-pantry-scanner.settings.v1";
+      const API_KEY_HEADER = "X-API-Key";
+      const OFF_FIELDS = "product_name,product_name_de,brands,quantity,packaging,categories,ingredients_text";
+      const $ = (id) => document.getElementById(id);
+      const form = $("product-form");
+      const settings = $("settings");
+      let locations = [];
+      let cameraStream = null;
+      let scanFrame = null;
+      let scannerActive = false;
+
+      function setStatus(element, message, kind) {
+        element.textContent = message || "";
+        element.className = "status" + (kind ? " " + kind : "");
+      }
+
+      function setConnection(message, state) {
+        $("connection-label").textContent = message;
+        $("connection-dot").className = "dot" + (state ? " " + state : "");
+      }
+
+      function readSettings() {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return {
+            baseUrl: typeof value.baseUrl === "string" ? value.baseUrl : "",
+            apiKey: typeof value.apiKey === "string" ? value.apiKey : ""
+          };
+        } catch (error) {
+          setStatus($("settings-status"), "Gespeicherte Einstellungen sind ungültig. Bitte neu eintragen oder JSON importieren.", "error");
+          return { baseUrl: "", apiKey: "" };
+        }
+      }
+
+      function normalizeBaseUrl(value) {
+        let url;
+        try {
+          url = new URL(value.trim());
+        } catch (error) {
+          throw new Error("Bitte eine gültige Yuvomi-URL inklusive https:// eingeben.");
+        }
+        if (url.protocol !== "https:" && url.protocol !== "http:") {
+          throw new Error("Die Yuvomi-URL muss mit https:// oder http:// beginnen.");
+        }
+        if (url.username || url.password || url.search || url.hash) {
+          throw new Error("Die Yuvomi-URL darf keine Zugangsdaten, Abfrageparameter oder Fragmente enthalten.");
+        }
+        return url.href.replace(/\/+$/, "");
+      }
+
+      function currentConfig() {
+        const baseUrl = normalizeBaseUrl($("api-url").value);
+        const apiKey = $("api-key").value.trim();
+        if (!apiKey) throw new Error("Bitte den Yuvomi-API-Key eingeben.");
+        return { baseUrl, apiKey };
+      }
+
+      async function requestYuvomi(path, options) {
+        const config = currentConfig();
+        const headers = new Headers(options && options.headers ? options.headers : {});
+        headers.set(API_KEY_HEADER, config.apiKey);
+        if (options && options.body) headers.set("Content-Type", "application/json");
+        let response;
+        try {
+          response = await fetch(config.baseUrl + "/api/v1" + path, {
+            ...options,
+            headers,
+            credentials: "omit"
+          });
+        } catch (error) {
+          throw new Error("Yuvomi ist nicht erreichbar. Prüfe die URL, die Verbindung und ob die Instanz Browserzugriffe von GitHub Pages per CORS erlaubt.");
+        }
+
+        const text = await response.text();
+        let payload = null;
+        if (text) {
+          try { payload = JSON.parse(text); }
+          catch (error) { payload = text; }
+        }
+        if (!response.ok) {
+          const detail = payload && typeof payload === "object"
+            ? (payload.message || payload.error || payload.detail || payload.title)
+            : "";
+          if (response.status === 401 || response.status === 403) {
+            throw new Error("Yuvomi hat den Zugriff abgelehnt. Prüfe API-Key und Berechtigungen.");
+          }
+          throw new Error(detail ? "Yuvomi: " + detail : "Yuvomi antwortete mit HTTP " + response.status + ".");
+        }
+        return payload;
+      }
+
+      function unwrapData(value) {
+        let current = value;
+        for (let i = 0; i < 3 && current && !Array.isArray(current); i++) {
+          if (current.data !== undefined) current = current.data;
+          else break;
+        }
+        return current;
+      }
+
+      function asLocations(payload) {
+        const value = unwrapData(payload);
+        if (Array.isArray(value)) return value;
+        if (value && typeof value === "object") {
+          for (const key of ["locations", "items", "storage_locations"]) {
+            if (Array.isArray(value[key])) return value[key];
+          }
+        }
+        return [];
+      }
+
+      function renderLocations(items) {
+        locations = items.filter((item) => item && (item.id !== undefined || item.location_id !== undefined));
+        const select = $("location");
+        select.replaceChildren(new Option("Kein Lagerort", ""));
+        for (const location of locations) {
+          const id = location.id !== undefined ? location.id : location.location_id;
+          const name = location.name || location.title || ("Lagerort " + id);
+          select.add(new Option(name, String(id)));
+        }
+        $("location-count").textContent = locations.length
+          ? locations.length + (locations.length === 1 ? " Lagerort" : " Lagerorte") + " geladen"
+          : "Keine Lagerorte gefunden";
+      }
+
+      async function connect() {
+        const button = $("connect-button");
+        button.disabled = true;
+        setStatus($("settings-status"), "Verbinde mit Yuvomi …");
+        try {
+          const config = currentConfig();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+          const payload = await requestYuvomi("/pantry/locations", { method: "GET" });
+          renderLocations(asLocations(payload));
+          setConnection("Mit Yuvomi verbunden", "ok");
+          setStatus($("settings-status"), "Verbindung erfolgreich. API-Key wurde lokal in diesem Browser gespeichert.", "success");
+        } catch (error) {
+          setConnection("Yuvomi-Verbindung fehlgeschlagen", "error");
+          setStatus($("settings-status"), error.message, "error");
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      function fillFromProduct(product, barcode) {
+        const productName = product.product_name_de || product.product_name || "";
+        if (productName) $("name").value = productName;
+        const productUrl = "https://world.openfoodfacts.org/product/" + encodeURIComponent(barcode);
+        const noteParts = ["Barcode: " + barcode];
+        noteParts.push("Open Food Facts: " + productUrl);
+        if (product.brands) noteParts.push("Marke: " + product.brands);
+        if (product.quantity) noteParts.push("Packungsgröße: " + product.quantity);
+        if (product.packaging) noteParts.push("Verpackung: " + product.packaging);
+        if (product.ingredients_text) noteParts.push("Zutaten: " + product.ingredients_text);
+        $("notes").value = noteParts.join("\n").slice(0, 5000);
+        $("off-product-link").href = productUrl;
+        $("off-attribution").hidden = false;
+      }
+
+      async function lookupProduct() {
+        const barcode = $("barcode").value.trim();
+        if (!/^[0-9]{8,14}$/.test(barcode)) {
+          setStatus($("product-status"), "Bitte einen Barcode mit 8 bis 14 Ziffern eingeben.", "error");
+          $("barcode").focus();
+          return;
+        }
+        const button = $("lookup-button");
+        button.disabled = true;
+        $("off-attribution").hidden = true;
+        setStatus($("product-status"), "Suche Produkt bei Open Food Facts …");
+        try {
+          const url = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode)
+            + ".json?fields=" + encodeURIComponent(OFF_FIELDS) + "&lc=de";
+          const response = await fetch(url, { headers: { Accept: "application/json" } });
+          if (!response.ok) throw new Error("Open Food Facts antwortete mit HTTP " + response.status + ".");
+          const result = await response.json();
+          if (result.status !== 1 || !result.product) {
+            throw new Error("Kein Produkt gefunden. Name und Notizen können manuell eingegeben werden.");
+          }
+          fillFromProduct(result.product, barcode);
+          setStatus($("product-status"), "Produkt gefunden. Bitte Angaben und das aufgedruckte Mindesthaltbarkeitsdatum prüfen.", "success");
+          $("name").focus();
+        } catch (error) {
+          setStatus($("product-status"), error.message || "Produktdaten konnten nicht geladen werden.", "error");
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      function stopScanner() {
+        scannerActive = false;
+        if (scanFrame !== null) cancelAnimationFrame(scanFrame);
+        scanFrame = null;
+        if (cameraStream) {
+          for (const track of cameraStream.getTracks()) track.stop();
+          cameraStream = null;
+        }
+        $("camera-video").srcObject = null;
+        $("scanner").classList.remove("active");
+      }
+
+      function cameraErrorMessage(error) {
+        if (error && (error.name === "NotAllowedError" || error.name === "SecurityError")) {
+          return "Kamerazugriff verweigert. Erlaube Brave den Kamerazugriff für diese Website und lade sie neu.";
+        }
+        if (error && error.name === "NotFoundError") {
+          return "Es wurde keine Kamera gefunden.";
+        }
+        if (error && error.name === "NotReadableError") {
+          return "Die Kamera ist belegt oder konnte nicht gestartet werden. Schließe andere Kamera-Apps und versuche es erneut.";
+        }
+        if (error && error.name === "OverconstrainedError") {
+          return "Die rückseitige Kamera konnte nicht ausgewählt werden. Prüfe die Kameraberechtigung und versuche es erneut.";
+        }
+        const detail = error && (error.message || error.name);
+        return detail
+          ? "Kamera oder Scanner konnte nicht gestartet werden: " + detail
+          : "Kamera oder Scanner konnte nicht gestartet werden. Prüfe HTTPS und die Kameraberechtigung.";
+      }
+
+      async function startScanner() {
+        if (window.location.protocol === "file:" || !window.isSecureContext) {
+          setStatus($("product-status"), "Für den Kamera-Scan muss die App über HTTPS oder localhost geöffnet werden. Eine direkt geöffnete HTML-Datei (file://) reicht dafür nicht zuverlässig aus.", "error");
+          return;
+        }
+        if (!("BarcodeDetector" in window)) {
+          setStatus($("product-status"), "Dieser Browser unterstützt keinen integrierten Kamera-Scanner. Bitte den Barcode manuell eingeben.", "error");
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus($("product-status"), "Kamerazugriff ist nicht verfügbar. Öffne die App über HTTPS oder gib den Barcode manuell ein.", "error");
+          return;
+        }
+        try {
+          const video = $("camera-video");
+          $("scanner").classList.add("active");
+          const supported = await window.BarcodeDetector.getSupportedFormats();
+          const formats = ["ean_13", "ean_8", "upc_a", "upc_e", "itf"].filter((format) => supported.includes(format));
+          if (!formats.length) throw new Error("Dieser Browser unterstützt keine passenden Produkt-Barcodeformate.");
+          const detector = new window.BarcodeDetector({ formats });
+          cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" } } });
+          video.srcObject = cameraStream;
+          await video.play();
+          scannerActive = true;
+          let detectionFailures = 0;
+          setStatus($("product-status"), "Kamera läuft. Halte den Barcode ruhig im Bild.");
+
+          const scan = async () => {
+            if (!scannerActive || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+              if (scannerActive) scanFrame = requestAnimationFrame(scan);
+              return;
+            }
+            try {
+              const results = await detector.detect(video);
+              if (results.length) {
+                $("barcode").value = results[0].rawValue;
+                stopScanner();
+                await lookupProduct();
+                return;
+              }
+            } catch (error) {
+              detectionFailures += 1;
+              if (detectionFailures < 3) {
+                window.setTimeout(() => {
+                  if (scannerActive) scanFrame = requestAnimationFrame(scan);
+                }, 300);
+                return;
+              }
+              stopScanner();
+              setStatus($("product-status"), cameraErrorMessage(error), "error");
+              return;
+            }
+            detectionFailures = 0;
+            if (scannerActive) scanFrame = requestAnimationFrame(scan);
+          };
+          scanFrame = requestAnimationFrame(scan);
+        } catch (error) {
+          stopScanner();
+          setStatus($("product-status"), cameraErrorMessage(error), "error");
+        }
+      }
+
+      async function addProduct(event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const button = $("add-button");
+        button.disabled = true;
+        setStatus($("product-status"), "Füge Produkt zum Yuvomi-Vorrat hinzu …");
+        try {
+          const config = currentConfig();
+          const name = $("name").value.trim();
+          if (!name) throw new Error("Bitte einen Produktnamen eingeben.");
+          const quantity = Number($("quantity").value);
+          if (!Number.isFinite(quantity) || quantity < 0 || quantity > 1000000) {
+            throw new Error("Bitte eine gültige Menge zwischen 0 und 1.000.000 eingeben.");
+          }
+          const locationId = $("location").value;
+          const expiresOn = $("expires-on").value;
+          const body = {
+            name,
+            quantity,
+            unit: $("unit").value,
+            location_id: locationId ? Number(locationId) : null,
+            expires_on: expiresOn || null,
+            notes: $("notes").value.trim() || null
+          };
+          await requestYuvomi("/pantry", { method: "POST", body: JSON.stringify(body) });
+          form.reset();
+          $("quantity").value = "1";
+          $("unit").value = "pcs";
+          $("location").value = "";
+          $("off-attribution").hidden = true;
+          setStatus($("product-status"), "Produkt wurde zum Yuvomi-Vorrat hinzugefügt.", "success");
+        } catch (error) {
+          setStatus($("product-status"), error.message || "Produkt konnte nicht hinzugefügt werden.", "error");
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      function exportSettings() {
+        try {
+          const config = currentConfig();
+          const blob = new Blob([JSON.stringify({ version: 1, ...config }, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "yuvomi-pantry-settings.json";
+          link.click();
+          URL.revokeObjectURL(url);
+          setStatus($("settings-status"), "Einstellungen exportiert. Die Datei enthält den API-Key im Klartext.", "success");
+        } catch (error) {
+          setStatus($("settings-status"), error.message, "error");
+        }
+      }
+
+      async function importSettings(file) {
+        try {
+          const value = JSON.parse(await file.text());
+          if (!value || typeof value !== "object" || typeof value.baseUrl !== "string" || typeof value.apiKey !== "string") {
+            throw new Error("Die JSON-Datei enthält keine gültige Yuvomi-URL und keinen API-Key.");
+          }
+          const config = { baseUrl: normalizeBaseUrl(value.baseUrl), apiKey: value.apiKey.trim() };
+          if (!config.apiKey) throw new Error("Die JSON-Datei enthält keinen API-Key.");
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+          $("api-url").value = config.baseUrl;
+          $("api-key").value = config.apiKey;
+          setStatus($("settings-status"), "Einstellungen importiert und lokal gespeichert. Verbindung wird geprüft …", "success");
+          await connect();
+        } catch (error) {
+          setStatus($("settings-status"), error.message || "JSON-Datei konnte nicht importiert werden.", "error");
+        } finally {
+          $("import-file").value = "";
+        }
+      }
+
+      function initialize() {
+        const config = readSettings();
+        $("api-url").value = config.baseUrl;
+        $("api-key").value = config.apiKey;
+        if (config.baseUrl && config.apiKey) {
+          settings.open = true;
+          connect();
+        } else {
+          settings.open = true;
+        }
+      }
+
+      $("connect-button").addEventListener("click", connect);
+      $("lookup-button").addEventListener("click", lookupProduct);
+      $("scan-button").addEventListener("click", startScanner);
+      $("stop-scan").addEventListener("click", stopScanner);
+      $("barcode").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          lookupProduct();
+        }
+      });
+      $("export-button").addEventListener("click", exportSettings);
+      $("import-file").addEventListener("change", (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (file) importSettings(file);
+      });
+      form.addEventListener("submit", addProduct);
+      window.addEventListener("pagehide", stopScanner);
+      initialize();
+    })();
+  </script>
+</body>
+</html>
