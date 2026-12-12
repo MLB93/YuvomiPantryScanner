@@ -1099,6 +1099,7 @@
       async function connect() {
         const button = $("connect-button");
         button.disabled = true;
+        settings.open = true;
         setStatus($("settings-status"), t("settings.connecting"));
         try {
           const config = currentConfig();
@@ -1115,7 +1116,9 @@
             settingsSaved ? t("settings.connected") : t("settings.connected.session"),
             "success"
           );
+          settings.open = false;
         } catch (error) {
+          settings.open = true;
           setConnection(t("connection.failed"), "error");
           setStatus($("settings-status"), error.message, "error");
         } finally {
