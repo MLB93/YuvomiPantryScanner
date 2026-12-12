@@ -2,6 +2,8 @@
 
 A small, installable web app for scanning product barcodes, looking up product information on Open Food Facts, and adding items to a Yuvomi pantry.
 
+**[Open the app](https://mlb93.github.io/YuvomiPantryScanner/)**
+
 ## Features
 
 - Scan a barcode with the device camera or enter it manually.
